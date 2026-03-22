@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Вход — EL Influence Academy</title>
+  <link rel="stylesheet" href="style.css"/>
+  <style>
+    body{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:24px;background:var(--bg)}
+    .bg-glow{position:fixed;top:-200px;left:50%;transform:translateX(-50%);width:800px;height:500px;background:radial-gradient(ellipse,rgba(255,214,0,0.06) 0%,transparent 70%);pointer-events:none;z-index:0}
+    .bg-grid{position:fixed;inset:0;background-image:linear-gradient(rgba(255,255,255,0.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.025) 1px,transparent 1px);background-size:60px 60px;pointer-events:none;z-index:0}
+    .wrap{width:100%;max-width:1000px;display:grid;grid-template-columns:1fr 420px;gap:0;border-radius:var(--r4);overflow:hidden;box-shadow:0 32px 80px rgba(0,0,0,0.6);position:relative;z-index:1;animation:fadeUp 0.45s ease;border:1px solid var(--bd)}
+
+    /* LEFT */
+    .lp{background:linear-gradient(145deg,#1a1a2e 0%,#16213e 50%,#0f3460 100%);padding:52px 48px;display:flex;flex-direction:column;position:relative;overflow:hidden}
+    .lp::before{content:'';position:absolute;top:-100px;right:-100px;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle,rgba(255,214,0,0.12) 0%,transparent 70%);pointer-events:none}
+    .lp::after{content:'';position:absolute;bottom:-80px;left:-60px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(255,107,53,0.08) 0%,transparent 70%);pointer-events:none}
+    .lp-logo{font-family:'Unbounded',sans-serif;font-weight:800;font-size:14px;color:#fff;display:flex;align-items:center;gap:10px;text-decoration:none;margin-bottom:52px;position:relative;z-index:1}
+    .lp-mark{width:36px;height:36px;background:var(--y);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;color:#000;flex-shrink:0}
+    .lp-mark-sub{font-family:'Manrope',sans-serif;font-size:10px;color:rgba(255,255,255,0.6);font-weight:500;display:block;margin-top:1px}
+    .lp-content{position:relative;z-index:1;flex:1}
+    .lp-sup{display:inline-flex;align-items:center;gap:6px;background:rgba(255,214,0,0.15);border:1px solid rgba(255,214,0,0.25);border-radius:100px;padding:5px 14px;font-size:11px;color:var(--y);font-weight:700;letter-spacing:0.5px;margin-bottom:22px}
+    .lp-dot{width:5px;height:5px;background:var(--y);border-radius:50%;animation:pulse 2s infinite}
+    .lp-h{font-family:'Unbounded',sans-serif;font-size:clamp(22px,2.8vw,34px);font-weight:900;color:#fff;line-height:1.12;letter-spacing:-0.5px;margin-bottom:14px}
+    .lp-h em{font-style:normal;color:var(--y)}
+    .lp-p{font-size:14px;color:rgba(255,255,255,0.7);line-height:1.65;margin-bottom:32px}
+    .lp-pills{display:flex;flex-direction:column;gap:10px;margin-bottom:36px}
+    .pill{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.12);border-radius:var(--r2);padding:12px 16px;backdrop-filter:blur(4px)}
+    .pill:hover{background:rgba(255,255,255,0.12);border-color:rgba(255,255,255,0.18)}
+    .pill-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+    .pd-j{background:var(--gr)}
+    .pd-m{background:var(--y)}
+    .pd-s{background:var(--ora)}
+    .pill-text strong{font-size:13px;font-weight:700;color:#fff;display:block}
+    .pill-text span{font-size:11px;color:rgba(255,255,255,0.6)}
+    .lp-nums{display:flex;gap:20px;flex-wrap:wrap}
+    .lpn{text-align:center}
+    .lpn-v{font-family:'Unbounded',sans-serif;font-size:22px;font-weight:900;color:var(--y)}
+    .lpn-l{font-size:10px;color:rgba(255,255,255,0.5);margin-top:1px;font-weight:600}
+
+    /* RIGHT */
+    .rp{background:var(--s);padding:52px 48px;display:flex;flex-direction:column;justify-content:center}
+    .tabs{display:flex;background:var(--s2);border-radius:var(--r2);padding:4px;margin-bottom:32px}
+    .tab{flex:1;padding:10px;text-align:center;border-radius:11px;font-size:14px;font-weight:600;cursor:pointer;transition:all 0.2s;color:var(--tx3);border:none;background:transparent;font-family:'Manrope',sans-serif}
+    .tab.active{background:var(--s3);color:var(--tx);box-shadow:0 2px 8px rgba(0,0,0,0.3)}
+    .af{display:none}
+    .af.active{display:block}
+    .form-head h2{font-family:'Unbounded',sans-serif;font-size:22px;font-weight:800;margin-bottom:4px;letter-spacing:-0.3px}
+    .form-head p{font-size:13px;color:var(--tx3);margin-bottom:26px;font-weight:500}
+    .field{margin-bottom:14px}
+    .field label{display:block;font-size:11px;font-weight:700;color:var(--tx3);margin-bottom:6px;letter-spacing:1px;text-transform:uppercase}
+    .field input{width:100%;background:var(--s2);border:1.5px solid var(--bd);color:var(--tx);padding:13px 16px;border-radius:var(--r2);font-size:14px;font-family:'Manrope',sans-serif;outline:none;transition:all 0.2s}
+    .field input:focus{border-color:var(--y);background:var(--s3);box-shadow:0 0 0 3px rgba(255,214,0,0.1)}
+    .field input::placeholder{color:var(--mu)}
+    .sbtn{width:100%;padding:14px;background:var(--y);color:#000;border:none;border-radius:100px;font-size:15px;font-weight:800;cursor:pointer;font-family:'Manrope',sans-serif;transition:all 0.2s;margin-top:4px}
+    .sbtn:hover{background:var(--y2);transform:translateY(-1px);box-shadow:0 6px 20px rgba(255,214,0,0.35)}
+    .ebox{background:rgba(231,76,60,0.12);border:1px solid rgba(231,76,60,0.25);border-radius:var(--r2);padding:11px 14px;font-size:13px;color:#ff6b6b;margin-bottom:14px;display:none;font-weight:500}
+    .ebox.show{display:block;animation:fadeUp 0.2s ease}
+    .obox{background:rgba(46,204,113,0.12);border:1px solid rgba(46,204,113,0.25);border-radius:var(--r2);padding:11px 14px;font-size:13px;color:var(--gr);margin-bottom:14px;display:none;font-weight:600}
+    .obox.show{display:block}
+    .divline{display:flex;align-items:center;gap:12px;margin:20px 0}
+    .divline-l{flex:1;height:1px;background:var(--bd)}
+    .divline-t{font-size:12px;color:var(--tx3);font-weight:600;white-space:nowrap}
+    .demo-card{display:flex;align-items:center;background:var(--s2);border:1px solid var(--bd);border-radius:var(--r2);padding:11px 14px;cursor:pointer;transition:all 0.2s;margin-bottom:8px}
+    .demo-card:hover{border-color:var(--y);background:var(--s3)}
+    .demo-ic{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;margin-right:11px}
+    .dic-s{background:rgba(46,204,113,0.15)}
+    .demo-info{flex:1}
+    .demo-info strong{font-size:13px;font-weight:700;display:block;color:var(--tx)}
+    .demo-info span{font-size:11px;color:var(--tx3)}
+    .demo-arr{font-size:13px;color:var(--y);font-weight:700}
+    .back-lnk{display:block;text-align:center;margin-top:20px;font-size:13px;color:var(--tx3);text-decoration:none;font-weight:500;transition:color 0.2s}
+    .back-lnk:hover{color:var(--tx)}
+
+    @media(max-width:720px){.wrap{grid-template-columns:1fr}.lp{display:none}}
+  </style>
+</head>
+<body>
+<div class="bg-glow"></div>
+<div class="bg-grid"></div>
+
+<div class="wrap">
+  <!-- LEFT -->
+  <div class="lp">
+    <a href="index.html" class="lp-logo">
+      <div class="lp-mark">EL</div>
+      <div>EL Influence Academy<span class="lp-mark-sub">Influence Marketing Platform</span></div>
+    </a>
+    <div class="lp-content">
+      <div class="lp-sup"><span class="lp-dot"></span>Платформа обучения · 2026</div>
+      <h2 class="lp-h">Стань экспертом<br>в <em>Influence</em><br>маркетинге</h2>
+      <p class="lp-p">31 урок, 9 тестов, AI-ассистент и n8n автоматизация от Junior до Senior</p>
+      <div class="lp-pills">
+        <div class="pill"><div class="pill-dot pd-j"></div><div class="pill-text"><strong>Junior</strong><span>Основы, метрики, первые коллаборации</span></div></div>
+        <div class="pill"><div class="pill-dot pd-m"></div><div class="pill-text"><strong>Middle</strong><span>Стратегия, кампании, n8n</span></div></div>
+        <div class="pill"><div class="pill-dot pd-s"></div><div class="pill-text"><strong>Senior</strong><span>Лидерство, P&L, масштабирование</span></div></div>
+      </div>
+      <div class="lp-nums">
+        <div class="lpn"><div class="lpn-v">31</div><div class="lpn-l">урок</div></div>
+        <div class="lpn"><div class="lpn-v">9</div><div class="lpn-l">тестов</div></div>
+        <div class="lpn"><div class="lpn-v">AI</div><div class="lpn-l">ассистент</div></div>
+        <div class="lpn"><div class="lpn-v">2026</div><div class="lpn-l">год</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT -->
+  <div class="rp">
+    <div class="tabs">
+      <button class="tab active" onclick="sw('login')">Войти</button>
+      <button class="tab" onclick="sw('reg')">Регистрация</button>
+    </div>
+
+    <!-- LOGIN -->
+    <div class="af active" id="lf">
+      <div class="form-head"><h2>Добро пожаловать</h2><p>Войди в свой аккаунт EL Influence Academy</p></div>
+      <div class="ebox" id="le"></div>
+      <div class="field"><label>Email</label><input id="lem" type="email" placeholder="you@company.ru"/></div>
+      <div class="field"><label>Пароль</label><input id="lpw" type="password" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()"/></div>
+      <button class="sbtn" onclick="doLogin()">Войти →</button>
+
+      <div class="divline"><div class="divline-l"></div><span class="divline-t">Демо-аккаунт</span><div class="divline-l"></div></div>
+
+      <div class="demo-card" onclick="fill('student@el-academy.ru','student123')">
+        <div class="demo-ic dic-s">🎓</div>
+        <div class="demo-info"><strong>Студент (пример)</strong><span>student@el-academy.ru · student123</span></div>
+        <span class="demo-arr">Войти →</span>
+      </div>
+      <a href="index.html" class="back-lnk">← Вернуться на главную</a>
+    </div>
+
+    <!-- REGISTER -->
+    <div class="af" id="rf">
+      <div class="form-head"><h2>Создать аккаунт</h2><p>Начни обучение Influence-маркетингу</p></div>
+      <div class="ebox" id="re"></div>
+      <div class="obox" id="ro">✅ Аккаунт создан! Входим...</div>
+      <div class="field"><label>Имя и фамилия</label><input id="rn" type="text" placeholder="Иван Иванов"/></div>
+      <div class="field"><label>Email</label><input id="rem" type="email" placeholder="you@company.ru"/></div>
+      <div class="field"><label>Пароль</label><input id="rpw" type="password" placeholder="Минимум 6 символов" onkeydown="if(event.key==='Enter')doReg()"/></div>
+      <button class="sbtn" onclick="doReg()">Зарегистрироваться →</button>
+      <a href="index.html" class="back-lnk">← Вернуться на главную</a>
+    </div>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script>
+(function(){const u=EL.getCurrentUser();if(u)window.location.href=u.role==='admin'?'admin.html':'dashboard.html';})();
+
+// Seed demo student
+if(!EL.getAllUsers().find(u=>u.email==='student@el-academy.ru')){
+  const r=EL.register('Анна Петрова','student@el-academy.ru','student123','student');
+  if(r.user){EL.completeLesson(r.user.id,'j1');EL.completeLesson(r.user.id,'j2');EL.saveTestResult(r.user.id,'j_m1',6,7,true);}
+}
+
+function sw(t){
+  document.querySelectorAll('.tab').forEach((x,i)=>x.classList.toggle('active',(i===0&&t==='login')||(i===1&&t==='reg')));
+  document.getElementById('lf').classList.toggle('active',t==='login');
+  document.getElementById('rf').classList.toggle('active',t==='reg');
+}
+function err(id,msg){const e=document.getElementById(id);e.textContent=msg;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),4000);}
+function doLogin(){
+  const em=document.getElementById('lem').value.trim(),pw=document.getElementById('lpw').value;
+  if(!em||!pw){err('le','Заполни все поля');return;}
+  const r=EL.loginWithCredentials(em,pw);
+  if(r.error){err('le',r.error);return;}
+  window.location.href=r.user.role==='admin'?'admin.html':'dashboard.html';
+}
+function doReg(){
+  const nm=document.getElementById('rn').value.trim(),em=document.getElementById('rem').value.trim(),pw=document.getElementById('rpw').value;
+  if(!nm||!em||!pw){err('re','Заполни все поля');return;}
+  if(pw.length<6){err('re','Пароль минимум 6 символов');return;}
+  const r=EL.register(nm,em,pw,'student');
+  if(r.error){err('re',r.error);return;}
+  document.getElementById('ro').classList.add('show');
+  EL.login(r.user);
+  setTimeout(()=>window.location.href='dashboard.html',1000);
+}
+function fill(em,pw){sw('login');document.getElementById('lem').value=em;document.getElementById('lpw').value=pw;doLogin();}
+</script>
+</body>
+</html>

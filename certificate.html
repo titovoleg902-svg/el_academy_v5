@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Сертификат — EL Influence Academy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800;900&family=Unbounded:wght@400;600;700;800;900&family=Playfair+Display:wght@400;700;900&display=swap" rel="stylesheet"/>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --y:#FFD600;--gr:#2ECC71;--ora:#FF6B35;
+      --bg:#0F0F16;--s:#1C1C28;--bd:rgba(255,255,255,0.09);
+      --tx:#FFFFFF;--tx2:rgba(255,255,255,0.72);--tx3:rgba(255,255,255,0.42);
+    }
+    body{background:var(--bg);color:var(--tx);font-family:'Manrope',sans-serif;min-height:100vh;-webkit-font-smoothing:antialiased}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+    /* HEADER */
+    .hd{background:rgba(15,15,22,0.96);backdrop-filter:blur(20px);border-bottom:1px solid var(--bd);padding:0 40px;height:68px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+    .hd-logo{font-family:'Unbounded',sans-serif;font-weight:800;font-size:13px;display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--tx)}
+    .hd-mark{width:34px;height:34px;background:var(--y);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;color:#000}
+    .hd-sub{font-family:'Manrope',sans-serif;font-size:10px;color:var(--tx3);font-weight:500;display:block;margin-top:1px}
+    .hd-btns{display:flex;gap:10px}
+    .btn{display:inline-flex;align-items:center;gap:7px;padding:10px 20px;border-radius:100px;font-size:13px;font-weight:700;cursor:pointer;font-family:'Manrope',sans-serif;text-decoration:none;transition:all 0.2s;border:none}
+    .btn-y{background:var(--y);color:#000}
+    .btn-y:hover{background:#ffe033;transform:translateY(-1px)}
+    .btn-g{background:var(--s);color:var(--tx2);border:1px solid var(--bd)}
+    .btn-g:hover{background:#2C2C40;color:var(--tx)}
+
+    /* WRAPPER */
+    .wrap{max-width:880px;margin:40px auto 80px;padding:0 24px;animation:fadeUp 0.5s ease}
+
+    /* CERT CARD */
+    .cert{
+      background:linear-gradient(145deg,#12121d 0%,#1a1a2e 40%,#0f1525 100%);
+      border:1px solid rgba(255,214,0,0.2);
+      border-radius:24px;
+      padding:0;
+      overflow:hidden;
+      position:relative;
+      box-shadow:0 32px 80px rgba(0,0,0,0.6),0 0 80px rgba(255,214,0,0.06);
+    }
+
+    /* Decorative corners */
+    .cert::before,.cert::after{content:'';position:absolute;width:200px;height:200px;border-radius:50%;pointer-events:none}
+    .cert::before{top:-60px;left:-60px;background:radial-gradient(circle,rgba(255,214,0,0.1) 0%,transparent 70%)}
+    .cert::after{bottom:-60px;right:-60px;background:radial-gradient(circle,rgba(255,107,53,0.08) 0%,transparent 70%)}
+
+    /* TOP STRIPE */
+    .cert-top{height:6px;background:linear-gradient(90deg,var(--y),var(--ora),var(--y))}
+
+    /* CONTENT */
+    .cert-body{padding:56px 64px;position:relative;z-index:1}
+
+    /* HEADER ROW */
+    .cert-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:40px}
+    .cert-logo{display:flex;align-items:center;gap:12px}
+    .cert-logo-mark{width:48px;height:48px;background:var(--y);border-radius:12px;display:flex;align-items:center;justify-content:center;font-family:'Unbounded',sans-serif;font-size:16px;font-weight:900;color:#000}
+    .cert-logo-text{font-family:'Unbounded',sans-serif;font-size:14px;font-weight:800;color:var(--tx)}
+    .cert-logo-sub{font-size:11px;color:var(--tx3);font-weight:500;display:block;margin-top:1px}
+    .cert-badge{background:rgba(255,214,0,0.12);border:1px solid rgba(255,214,0,0.25);border-radius:100px;padding:6px 16px;font-size:12px;color:var(--y);font-weight:700;letter-spacing:0.5px}
+
+    /* TITLE AREA */
+    .cert-pretitle{font-size:13px;color:var(--tx3);font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;gap:10px}
+    .cert-pretitle::before,.cert-pretitle::after{content:'';flex:1;height:1px;background:var(--bd)}
+    .cert-main-title{font-family:'Playfair Display',serif;font-size:clamp(32px,5vw,52px);font-weight:900;color:var(--tx);text-align:center;margin-bottom:6px;letter-spacing:-1px;line-height:1.1}
+    .cert-main-sub{text-align:center;font-size:15px;color:var(--tx3);font-weight:500;margin-bottom:40px}
+
+    /* NAME */
+    .cert-name-label{text-align:center;font-size:12px;color:var(--tx3);font-weight:700;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:10px}
+    .cert-name{font-family:'Playfair Display',serif;font-size:clamp(28px,4vw,44px);font-weight:700;text-align:center;color:var(--tx);margin-bottom:6px;letter-spacing:-0.5px}
+    .cert-name-line{width:280px;height:2px;background:linear-gradient(90deg,transparent,rgba(255,214,0,0.5),transparent);margin:0 auto 36px}
+
+    /* GRADE BLOCK */
+    .cert-grade{display:flex;align-items:center;justify-content:center;gap:0;margin-bottom:40px}
+    .cert-grade-inner{background:rgba(255,214,0,0.06);border:1px solid rgba(255,214,0,0.2);border-radius:20px;padding:24px 48px;text-align:center}
+    .cert-grade-emoji{font-size:40px;margin-bottom:12px}
+    .cert-grade-title{font-family:'Unbounded',sans-serif;font-size:22px;font-weight:900;color:var(--y);margin-bottom:4px}
+    .cert-grade-sub{font-size:14px;color:var(--tx2);font-weight:500}
+
+    /* SKILLS */
+    .cert-skills{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:40px}
+    .skill{background:rgba(255,255,255,0.03);border:1px solid var(--bd);border-radius:14px;padding:14px 16px;text-align:center}
+    .skill-ico{font-size:20px;margin-bottom:6px}
+    .skill-name{font-size:12px;color:var(--tx2);font-weight:600;line-height:1.4}
+
+    /* SCORE */
+    .cert-score{display:flex;align-items:center;justify-content:center;gap:32px;margin-bottom:40px;flex-wrap:wrap}
+    .score-item{text-align:center}
+    .score-val{font-family:'Unbounded',sans-serif;font-size:28px;font-weight:900;margin-bottom:3px}
+    .score-lbl{font-size:11px;color:var(--tx3);font-weight:700;letter-spacing:0.5px;text-transform:uppercase}
+
+    /* FOOTER */
+    .cert-footer{border-top:1px solid var(--bd);padding-top:28px;display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:20px}
+    .cert-sig{text-align:center}
+    .cert-sig-line{width:160px;height:1px;background:var(--bd);margin-bottom:8px}
+    .cert-sig-name{font-size:12px;color:var(--tx2);font-weight:700}
+    .cert-sig-role{font-size:10px;color:var(--tx3);font-weight:500;margin-top:2px}
+    .cert-id{text-align:right}
+    .cert-id-val{font-family:monospace;font-size:11px;color:var(--tx3);letter-spacing:1px}
+    .cert-id-lbl{font-size:10px;color:var(--tx3);margin-top:2px}
+    .cert-date{text-align:center}
+    .cert-date-val{font-size:13px;font-weight:700;color:var(--tx2)}
+    .cert-date-lbl{font-size:10px;color:var(--tx3);margin-top:2px}
+
+    /* BOTTOM STRIPE */
+    .cert-bot{height:4px;background:linear-gradient(90deg,var(--y),var(--ora),var(--y))}
+
+    /* BUTTONS */
+    .actions{display:flex;gap:12px;justify-content:center;margin-top:28px;flex-wrap:wrap}
+
+    /* NOT FOUND */
+    .not-found{text-align:center;padding:80px 20px}
+    .not-found h2{font-family:'Unbounded',sans-serif;font-size:22px;font-weight:800;margin-bottom:10px}
+    .not-found p{color:var(--tx3);font-size:14px;margin-bottom:24px}
+
+    @media print{
+      body{background:#fff;color:#000}
+      .hd,.actions{display:none!important}
+      .wrap{margin:0;padding:0;max-width:100%}
+      .cert{border:2px solid #ddd;box-shadow:none;border-radius:0;background:#fff}
+      .cert-body{padding:32px 48px}
+      .cert-main-title,.cert-name,.cert-grade-title{color:#1a1a1a}
+      .cert-pretitle,.cert-name-label,.cert-logo-text{color:#333}
+      .cert-logo-sub,.cert-main-sub,.cert-grade-sub,.cert-sig-role,.cert-id-lbl,.cert-date-lbl{color:#666}
+      .cert-grade-inner{background:#fff9e0;border-color:#ffd600}
+      .skill{background:#f8f8f8;border-color:#ddd}
+      .cert-badge{background:#fff9e0;border-color:#ffd600}
+      .cert-grade-title{color:#b8960a}
+    }
+  </style>
+</head>
+<body>
+
+<div class="hd">
+  <a href="index.html" class="hd-logo">
+    <div class="hd-mark">EL</div>
+    <div>EL Influence Academy<span class="hd-sub">Influence Marketing Platform</span></div>
+  </a>
+  <div class="hd-btns">
+    <a href="dashboard.html" class="btn btn-g">← Кабинет</a>
+    <button class="btn btn-y" onclick="window.print()">🖨️ Печать / PDF</button>
+  </div>
+</div>
+
+<div class="wrap" id="certWrap"></div>
+
+<script src="data.js"></script>
+<script>
+const params=new URLSearchParams(location.search);
+const uid=params.get('uid');
+const grade=params.get('grade');
+const wrap=document.getElementById('certWrap');
+
+const GRADE_META={
+  junior:{
+    emoji:'🎯',
+    title:'Influence Specialist',
+    subtitle:'Junior Level · Основы Influence-маркетинга',
+    color:'var(--gr)',
+    colorHex:'#2ECC71',
+    skills:[
+      {ico:'📊',name:'Ключевые метрики\nER, CPM, ROI, CPE'},
+      {ico:'🔍',name:'Анализ аудитории\nHypeAuditor, демография'},
+      {ico:'✍️',name:'Бриф и переговоры\nСтруктура, дедлайны'},
+      {ico:'📱',name:'Типы инфлюенсеров\nNano, Micro, Macro, Mega'},
+      {ico:'📈',name:'Постаналитика\nКПД кампаний, отчёты'},
+      {ico:'🎯',name:'KPI и цели\nSMART-подход'},
+    ]
+  },
+  middle:{
+    emoji:'⚡',
+    title:'Influence Strategist',
+    subtitle:'Middle Level · Стратегия и управление кампаниями',
+    color:'var(--y)',
+    colorHex:'#FFD600',
+    skills:[
+      {ico:'📋',name:'Медиапланирование\nБюджет, расписание, KPI'},
+      {ico:'🔗',name:'Мультиканальные\nкампании'},
+      {ico:'⚖️',name:'Контракты\nЮридика, ЕРИР'},
+      {ico:'💰',name:'ROI оптимизация\nBюджет, P&L'},
+      {ico:'⚡',name:'Автоматизация n8n\nОтчёты, CRM'},
+      {ico:'📱',name:'Стратегия платформ\nInsta, YouTube, TG, TikTok'},
+    ]
+  },
+  senior:{
+    emoji:'👑',
+    title:'Influence Expert',
+    subtitle:'Senior Level · Лидерство, бизнес и масштабирование',
+    color:'var(--ora)',
+    colorHex:'#FF6B35',
+    skills:[
+      {ico:'👥',name:'Управление командой\nРоли, KPI, делегирование'},
+      {ico:'💼',name:'P&L и финансы\nМаржа, рентабельность'},
+      {ico:'🏆',name:'Brand building\nАмбассадоры, co-creation'},
+      {ico:'🤝',name:'C-level переговоры\nCAC, LTV, ROI'},
+      {ico:'🚀',name:'Масштабирование\nСтандарты, автоматизация'},
+      {ico:'⚡',name:'n8n продвинутый\nОперационная система'},
+    ]
+  }
+};
+
+function render(){
+  const user=EL.getUser(uid);
+  const cert=user?EL.getCert(uid,grade):null;
+
+  if(!user||!cert){
+    wrap.innerHTML=`<div class="not-found">
+      <div style="font-size:56px;margin-bottom:16px">🔍</div>
+      <h2>Сертификат не найден</h2>
+      <p>Убедись что экзамен сдан с результатом ≥ 75%</p>
+      <a href="exam.html" class="btn btn-y" style="display:inline-flex">Пройти экзамен →</a>
+    </div>`;
+    return;
+  }
+
+  const m=GRADE_META[grade];
+  const date=new Date(cert.issuedAt).toLocaleDateString('ru',{day:'numeric',month:'long',year:'numeric'});
+  const GL={junior:'Junior',middle:'Middle',senior:'Senior'};
+
+  wrap.innerHTML=`
+  <div class="cert">
+    <div class="cert-top"></div>
+    <div class="cert-body">
+
+      <div class="cert-header">
+        <div class="cert-logo">
+          <div class="cert-logo-mark">EL</div>
+          <div>
+            <div class="cert-logo-text">EL Influence Academy</div>
+            <span class="cert-logo-sub">Influence Marketing Platform · 2026</span>
+          </div>
+        </div>
+        <div class="cert-badge">Официальный сертификат</div>
+      </div>
+
+      <div class="cert-pretitle">Настоящим подтверждается</div>
+      <div class="cert-main-title">Сертификат об обучении</div>
+      <div class="cert-main-sub">EL Influence Academy · Программа Influence-маркетинга</div>
+
+      <div class="cert-name-label">Выдан специалисту</div>
+      <div class="cert-name">${user.name}</div>
+      <div class="cert-name-line"></div>
+
+      <div class="cert-grade">
+        <div class="cert-grade-inner">
+          <div class="cert-grade-emoji">${m.emoji}</div>
+          <div class="cert-grade-title" style="color:${m.color}">${m.title}</div>
+          <div class="cert-grade-sub">${m.subtitle}</div>
+        </div>
+      </div>
+
+      <div class="cert-skills">
+        ${m.skills.map(s=>`
+          <div class="skill">
+            <div class="skill-ico">${s.ico}</div>
+            <div class="skill-name">${s.name.replace('\n','<br>')}</div>
+          </div>`).join('')}
+      </div>
+
+      <div class="cert-score">
+        <div class="score-item">
+          <div class="score-val" style="color:${m.color}">${cert.score}%</div>
+          <div class="score-lbl">Результат экзамена</div>
+        </div>
+        <div style="width:1px;height:48px;background:var(--bd)"></div>
+        <div class="score-item">
+          <div class="score-val" style="color:var(--gr)">75%</div>
+          <div class="score-lbl">Порог прохождения</div>
+        </div>
+        <div style="width:1px;height:48px;background:var(--bd)"></div>
+        <div class="score-item">
+          <div class="score-val">${GL[grade]}</div>
+          <div class="score-lbl">Уровень</div>
+        </div>
+      </div>
+
+      <div class="cert-footer">
+        <div class="cert-sig">
+          <div class="cert-sig-line"></div>
+          <div class="cert-sig-name">EL Influence Academy</div>
+          <div class="cert-sig-role">Платформа обучения · 2026</div>
+        </div>
+        <div class="cert-date">
+          <div class="cert-date-val">${date}</div>
+          <div class="cert-date-lbl">Дата выдачи</div>
+        </div>
+        <div class="cert-id">
+          <div class="cert-id-val">${cert.certId}</div>
+          <div class="cert-id-lbl">ID сертификата</div>
+        </div>
+      </div>
+    </div>
+    <div class="cert-bot"></div>
+  </div>
+
+  <div class="actions">
+    <button class="btn btn-y" onclick="window.print()">🖨️ Сохранить как PDF</button>
+    <a href="exam.html" class="btn btn-g">📝 Экзамены</a>
+    <a href="dashboard.html" class="btn btn-g">← Кабинет</a>
+  </div>`;
+
+  document.title=`Сертификат ${m.title} · ${user.name}`;
+}
+
+render();
+</script>
+</body>
+</html>

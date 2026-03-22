@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Финальный экзамен — EL Influence Academy</title>
+  <link rel="stylesheet" href="style.css"/>
+  <style>
+    body{background:var(--bg)}
+    .ex-wrap{max-width:780px;margin:0 auto;padding:40px 24px 80px}
+
+    /* GRADE PICKER */
+    .picker{animation:fadeUp 0.4s ease}
+    .grade-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:28px}
+    .gc{background:var(--s);border:1px solid var(--bd);border-radius:var(--r4);padding:28px;cursor:pointer;transition:all 0.25s;text-align:center;position:relative;overflow:hidden}
+    .gc:hover:not(.gc-lock){transform:translateY(-4px);box-shadow:var(--sh)}
+    .gc-lock{opacity:0.45;cursor:not-allowed}
+    .gc-lock .gc-lock-msg{display:block}
+    .gc-lock-msg{display:none;font-size:11px;color:var(--tx3);margin-top:6px;font-weight:600}
+    .gc-emoji{font-size:36px;margin-bottom:14px}
+    .gc-title{font-family:'Unbounded',sans-serif;font-size:18px;font-weight:800;margin-bottom:6px}
+    .gc-desc{font-size:12px;color:var(--tx3);font-weight:500;line-height:1.5;margin-bottom:14px}
+    .gc-info{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+    .gc-tag{background:var(--s2);border:1px solid var(--bd);border-radius:100px;padding:3px 10px;font-size:11px;font-weight:700;color:var(--tx3)}
+    .gc-pass{display:flex;align-items:center;gap:6px;justify-content:center;margin-top:12px;font-size:12px;font-weight:700;color:var(--gr)}
+    .gc-score{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px}
+    .gc-score-n{font-family:'Unbounded',sans-serif;font-size:20px;font-weight:900}
+    .gc-attempts{font-size:11px;color:var(--tx3);margin-top:4px;font-weight:600}
+
+    /* EXAM */
+    .exam{display:none}
+    .exam.show{display:block;animation:fadeUp 0.35s ease}
+    .ex-header{background:var(--s);border:1px solid var(--bd);border-radius:var(--r3);padding:20px 24px;margin-bottom:22px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+    .ex-title{font-family:'Unbounded',sans-serif;font-size:15px;font-weight:800}
+    .ex-meta{font-size:12px;color:var(--tx3);font-weight:600;margin-top:3px}
+    .ex-timer{display:flex;align-items:center;gap:8px;background:var(--s2);border:1px solid var(--bd);padding:10px 18px;border-radius:var(--r2)}
+    .ex-timer-val{font-family:'Unbounded',sans-serif;font-size:20px;font-weight:900}
+    .ex-timer.warn{border-color:rgba(231,76,60,0.3);background:rgba(231,76,60,0.07)}
+    .ex-timer.warn .ex-timer-val{color:var(--rd)}
+    .qprog{margin-bottom:18px}
+    .qprog-top{display:flex;justify-content:space-between;font-size:12px;color:var(--tx3);font-weight:700;margin-bottom:6px}
+    .qcard{background:var(--s);border:1px solid var(--bd);border-radius:var(--r4);padding:28px;margin-bottom:18px;animation:fadeUp 0.25s ease}
+    .qnum{font-size:11px;color:var(--tx3);letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;font-weight:700}
+    .qtext{font-family:'Unbounded',sans-serif;font-size:18px;font-weight:800;line-height:1.3;margin-bottom:22px;letter-spacing:-0.3px}
+    .opts{display:flex;flex-direction:column;gap:9px}
+    .opt{display:flex;align-items:center;gap:12px;background:var(--s2);border:1.5px solid var(--bd);border-radius:var(--r2);padding:13px 16px;cursor:pointer;transition:all 0.2s;user-select:none}
+    .opt:hover:not(.dis){border-color:var(--y);background:rgba(255,214,0,0.05)}
+    .opt.sel{border-color:var(--y);background:rgba(255,214,0,0.08)}
+    .opt.ok{border-color:var(--gr);background:rgba(46,204,113,0.07)}
+    .opt.err{border-color:var(--rd);background:rgba(231,76,60,0.07);animation:shake 0.3s ease}
+    .opt.dis{cursor:default;pointer-events:none}
+    .ol{width:28px;height:28px;border-radius:8px;background:var(--s3);border:1px solid var(--bd);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;transition:all 0.2s}
+    .opt.sel .ol{background:var(--y);color:#000;border-color:var(--y)}
+    .opt.ok  .ol{background:var(--gr);color:#000;border-color:var(--gr)}
+    .opt.err .ol{background:var(--rd);color:#fff;border-color:var(--rd)}
+    .ot{font-size:14px;line-height:1.4;font-weight:500}
+    .fb{border-radius:var(--r2);padding:12px 16px;margin-top:14px;display:none}
+    .fb.show{display:block;animation:fadeUp 0.2s ease}
+    .fb.ok{background:rgba(46,204,113,0.08);border:1px solid rgba(46,204,113,0.2)}
+    .fb.err{background:rgba(231,76,60,0.07);border:1px solid rgba(231,76,60,0.15)}
+    .fbt{font-size:14px;font-weight:700;margin-bottom:4px}
+    .fbd{font-size:13px;color:var(--tx2);line-height:1.55}
+    .nb{background:var(--y);color:#000;border:none;padding:13px 32px;border-radius:100px;font-size:14px;font-weight:800;cursor:pointer;font-family:'Manrope',sans-serif;transition:all 0.2s;opacity:0.4;pointer-events:none;margin-top:10px;display:block;margin-left:auto}
+    .nb.on{opacity:1;pointer-events:auto}
+    .nb.on:hover{background:var(--y2)}
+
+    /* RESULT */
+    .ex-result{display:none;text-align:center;padding:20px 0}
+    .ex-result.show{display:block;animation:fadeUp 0.4s ease}
+    .rc{width:130px;height:130px;border-radius:50%;margin:0 auto 24px;display:flex;align-items:center;justify-content:center;font-family:'Unbounded',sans-serif;font-size:32px;font-weight:900}
+    .rc-pass{background:rgba(46,204,113,0.1);border:3px solid rgba(46,204,113,0.3);color:var(--gr)}
+    .rc-fail{background:rgba(231,76,60,0.08);border:3px solid rgba(231,76,60,0.2);color:var(--rd)}
+    .rt{font-family:'Unbounded',sans-serif;font-size:26px;font-weight:900;margin-bottom:8px}
+    .rsu{font-size:15px;color:var(--tx2);margin-bottom:28px;line-height:1.6}
+    .rstats{display:flex;justify-content:center;gap:24px;margin-bottom:28px;flex-wrap:wrap}
+    .rsi{background:var(--s);border:1px solid var(--bd);border-radius:var(--r2);padding:16px 20px;text-align:center;min-width:80px}
+    .rsin{font-family:'Unbounded',sans-serif;font-size:24px;font-weight:900}
+    .rsil{font-size:11px;color:var(--tx3);margin-top:3px;font-weight:700}
+    .rbtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+    .cert-banner{background:linear-gradient(135deg,rgba(255,214,0,0.12),rgba(255,107,53,0.08));border:1px solid rgba(255,214,0,0.25);border-radius:var(--r3);padding:28px;margin:24px 0;text-align:center}
+    .cb-title{font-family:'Unbounded',sans-serif;font-size:18px;font-weight:800;margin-bottom:8px}
+    .cb-sub{font-size:14px;color:var(--tx2);margin-bottom:16px}
+
+    @media(max-width:700px){.grade-cards{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+<nav class="nav">
+  <a href="index.html" class="nav-logo">
+    <div class="nav-logo-mark">EL</div>
+    <div>EL Influence Academy<span class="nav-logo-sub">Influence Marketing Platform</span></div>
+  </a>
+  <div class="nav-links">
+    <a href="dashboard.html" class="nav-link">Кабинет</a>
+    <a href="lessons.html" class="nav-link">Уроки</a>
+    <a href="test.html" class="nav-link">Тесты</a>
+    <a href="exam.html" class="nav-link active">Экзамен</a>
+  </div>
+  <div class="nav-right">
+    <div class="nav-user"><div class="nav-avatar" id="navAv">?</div><div><div class="nav-username" id="navNm"></div></div></div>
+    <button class="btn btn-ghost btn-sm" onclick="EL.logout()">Выйти</button>
+  </div>
+</nav>
+
+<div class="ex-wrap">
+
+  <!-- PICKER -->
+  <div class="picker" id="picker">
+    <div class="section-label">Итоговая аттестация</div>
+    <div class="section-title">Финальный экзамен</div>
+    <p class="section-sub">Сдай экзамен по грейду и получи официальный сертификат EL Influence Academy.<br>Порог прохождения — <strong style="color:var(--y)">75%</strong>. Время: 25 минут. 30 вопросов.</p>
+    <div class="grade-cards" id="gradeCards"></div>
+  </div>
+
+  <!-- EXAM -->
+  <div class="exam" id="examBlock">
+    <div class="ex-header">
+      <div>
+        <div class="ex-title" id="exTitle">Финальный экзамен</div>
+        <div class="ex-meta" id="exMeta"></div>
+      </div>
+      <div class="ex-timer" id="exTimer">
+        ⏱ <span class="ex-timer-val" id="timerVal">25:00</span>
+        <span style="font-size:12px;color:var(--tx3);font-weight:600">осталось</span>
+      </div>
+    </div>
+    <div class="qprog">
+      <div class="qprog-top"><span id="qProgLabel">Вопрос 1 из 30</span><span id="qProgPct">3%</span></div>
+      <div class="pbar"><div class="pbar-fill pbar-y" id="qBar" style="--w:3%"></div></div>
+    </div>
+    <div id="qArea"></div>
+    <button class="nb" id="nextBtn" onclick="nextQ()">Следующий вопрос →</button>
+  </div>
+
+  <!-- RESULT -->
+  <div class="ex-result" id="resultBlock"></div>
+
+</div>
+
+<script src="data.js"></script>
+<script>
+if(!EL.requireAuth())throw'';
+const user=EL.getCurrentUser();
+document.getElementById('navAv').textContent=user.avatar;
+document.getElementById('navNm').textContent=user.name;
+
+// ── EXAM QUESTIONS ────────────────────────────────────────────
+const EXAMS = {
+  junior: {
+    title:'Финальный экзамен · Junior',
+    subtitle:'Influence Specialist — основы Influence-маркетинга',
+    minutes:25,
+    qs:[
+      {q:'Что такое Influence-маркетинг?',o:['Платная реклама в поисковиках','Продвижение через людей, которым доверяет аудитория','Email-рассылки брендов','Создание корпоративного блога'],a:1,e:'Influence-маркетинг — продвижение бренда через лидеров мнений, которым доверяет аудитория.'},
+      {q:'Какой тип инфлюенсера имеет аудиторию 10K–100K?',o:['Nano','Micro','Macro','Mega'],a:1,e:'Nano: 1K–10K. Micro: 10K–100K. Macro: 100K–1M. Mega: 1M+.'},
+      {q:'Что такое ER и как он считается?',o:['Earned Revenue — выручка с рекламы','Engagement Rate = (лайки+комм.)/охват×100%','External Reach — внешний охват','Exposure Rate — частота показов'],a:1,e:'ER (Engagement Rate) = (лайки + комментарии) / охват × 100%. Главная метрика вовлечённости.'},
+      {q:'Нормальный ER для микро-инфлюенсера?',o:['0.1–0.5%','1–2%','3–6%','10–15%'],a:2,e:'Норма ER для micro (10K–100K): 3–6%. Для nano: 5–8%. Для macro: 1–3%.'},
+      {q:'Для чего нужен HypeAuditor?',o:['Создания контента','Проверки накрутки и качества аудитории инфлюенсера','Написания брифов','Управления бюджетом'],a:1,e:'HypeAuditor — сервис для анализа аудитории инфлюенсеров: качество, демография, выявление накрутки.'},
+      {q:'Что такое CPM?',o:['Cost Per Message — стоимость сообщения','Cost Per Mille — стоимость 1000 показов','Cost Per Month — месячная стоимость','Content Performance Metric'],a:1,e:'CPM = Cost Per Mille = Бюджет / Показы × 1000. Стоимость тысячи показов.'},
+      {q:'Что должно быть в разделе «Запреты» брифа?',o:['Список подрядчиков','Что нельзя говорить, показывать или упоминать','Технические характеристики','Контакты менеджера'],a:1,e:'Запреты — обязательный раздел брифа: темы, слова, конкуренты, которые нельзя упоминать.'},
+      {q:'Через сколько часов лучше собирать статистику после публикации?',o:['1–2 часа','6 часов','48–72 часа','2 недели'],a:2,e:'48–72 часа — оптимальное время для сбора полной картины органического охвата и вовлечённости.'},
+      {q:'Чем Reach отличается от Impressions?',o:['Ничем, это одно и то же','Reach — уникальные пользователи, Impressions — все показы включая повторные','Reach — платные показы, Impressions — органические','Reach больше Impressions'],a:1,e:'Reach — уникальные пользователи. Impressions — все показы, включая повторные просмотры одним человеком.'},
+      {q:'Что такое UTM-метки?',o:['Тип договора с инфлюенсером','Параметры в URL для отслеживания источника трафика','Формат видеоконтента','Рейтинг инфлюенсера'],a:1,e:'UTM-метки — параметры в ссылке (utm_source, utm_medium), позволяющие отследить трафик с каждой публикации.'},
+      {q:'Сколько раундов правок считается нормой в договоре?',o:['1','2','5','Без ограничений'],a:1,e:'2 раунда правок — стандарт. Это фиксируют в договоре чтобы согласование не затягивалось.'},
+      {q:'На каком этапе воронки работают Nano с промокодами?',o:['Awareness — знакомство','Consideration — рассмотрение','Conversion — конверсия','Retention — удержание'],a:2,e:'Nano с промокодами — Bottom of Funnel (Conversion). Высокое доверие аудитории обеспечивает прямые продажи.'},
+      {q:'Что такое CPE?',o:['Cost Per Engagement — стоимость одного взаимодействия','Cost Per Event — стоимость события','Customer Price Estimation','Content Production Expense'],a:0,e:'CPE = Cost Per Engagement = Бюджет / Количество взаимодействий (лайки + комментарии + репосты).'},
+      {q:'Какой признак говорит о накрутке подписчиков?',o:['Много постов','Резкий скачок подписчиков за 2 дня без вирусного контента','Высокий ER','Активные комментарии'],a:1,e:'Резкий скачок подписчиков без видимой причины (вирусного поста, упоминания в СМИ) — явный признак накрутки.'},
+      {q:'Что такое нативный контент?',o:['Платная реклама с пометкой','Контент, который органично вписывается в стиль блогера и не воспринимается как реклама','Видео в формате YouTube','Контент только на родном языке'],a:1,e:'Нативный контент — реклама, которая выглядит как обычный пост блогера. Не вызывает баннерную слепоту.'},
+      {q:'Что значит ROI = 140%?',o:['Убыток 40%','На каждые 100 ₽ вложений получили 240 ₽','Прибыль 40 ₽ с каждого рубля','Стандартный показатель без прибыли'],a:1,e:'ROI 140%: вложили 200K, получили 480K. Чистая прибыль 280K = 140% от вложенных средств.'},
+      {q:'Формула ROI?',o:['Доход / Затраты × 100','(Доход − Затраты) / Затраты × 100','Затраты / Доход × 100','(Охват / Бюджет) × 100'],a:1,e:'ROI = (Доход − Затраты) / Затраты × 100%. Например: (480K − 200K) / 200K × 100 = 140%.'},
+      {q:'С чего должен начинаться клиентский отчёт?',o:['С биографии инфлюенсеров','С извинений за недочёты','С Executive Summary — 3–5 ключевых цифр','С технических деталей кампании'],a:2,e:'Executive Summary — первый экран отчёта. Клиент должен увидеть главные цифры в первые 30 секунд.'},
+      {q:'Что такое бенчмарк в контексте influence?',o:['Тип блогера','Средний показатель по отрасли или накопленной базе данных для сравнения','Формат Stories','Инструмент анализа'],a:1,e:'Бенчмарк — ориентир для сравнения: средний CPE по нише, нормальный ER для типа инфлюенсера.'},
+      {q:'Какой уровень AQS в HypeAuditor считается хорошим?',o:['Выше 30','Выше 50','Выше 70','Выше 90'],a:2,e:'AQS (Audience Quality Score) выше 70 — хорошо. Выше 85 — отлично. Ниже 50 — серьёзные вопросы к аудитории.'},
+      {q:'Какую платформу выбрать для fashion/beauty бренда?',o:['Telegram','LinkedIn','Instagram Reels','Podcast'],a:2,e:'Instagram — лучшая платформа для fashion, beauty, lifestyle контента благодаря визуальному формату и алгоритму Reels.'},
+      {q:'KPI нужно устанавливать...',o:['После завершения кампании','В середине кампании','До начала кампании','Это не обязательно'],a:2,e:'KPI устанавливается ДО старта. Без заранее заданных показателей нет объективного критерия успеха.'},
+      {q:'Что такое UGC-creator?',o:['Mega-инфлюенсер','Создатель контента для брендов без публикации на свою аудиторию','Маркетинговое агентство','Тип рекламного формата'],a:1,e:'UGC (User Generated Content) creator — создаёт контент для брендов, но не публикует его на своих каналах.'},
+      {q:'Какой аргумент помогает снизить ставку инфлюенсера?',o:['Угрозы','Предложение долгосрочного партнёрства (3–6 публикаций)','Просьба сделать бесплатно','Сравнение с конкурентами'],a:1,e:'Долгосрочное партнёрство = стабильный доход для инфлюенсера. Скидка 20–30% — норма при таком предложении.'},
+      {q:'Что такое Audience Quality Score?',o:['Количество подписчиков','Оценка качества аудитории в HypeAuditor (0–100)','Средний ER аккаунта','Стоимость размещения'],a:1,e:'AQS — комплексный показатель качества аудитории в HypeAuditor: учитывает реальность подписчиков, активность, демографию.'},
+      {q:'Чем отличается Macro от Mega инфлюенсера?',o:['Ничем','Macro: 100K–1M, Mega: 1M+','Macro: 1M+, Mega: 100K–1M','Macro — только Instagram, Mega — YouTube'],a:1,e:'Macro: 100K–1M подписчиков, ER 1–3%. Mega: 1M+, ER 0.5–1.5%. Mega — знаменитости и топ-блогеры.'},
+      {q:'Что нужно собрать у инфлюенсера после публикации?',o:['Только количество лайков','Скриншоты статистики: охват, показы, переходы, просмотры Stories','Список подписчиков','Пароль от аккаунта'],a:1,e:'После публикации инфлюенсер предоставляет скриншоты статистики поста/Stories в течение 48–72 часов.'},
+      {q:'Хороший CTR у influence-контента по сравнению с баннерной рекламой?',o:['В 2–5 раз ниже','Такой же','В 2–5 раз выше','В 10–20 раз ниже'],a:2,e:'CTR у нативного influence-контента в 2–5 раз выше баннеров — мозг не включает «баннерную слепоту».'},
+      {q:'Что такое постаналитика?',o:['Реклама в постах','Структурированный разбор результатов кампании после её завершения','Тип контракта','Платформа для аналитики'],a:1,e:'Постаналитика — разбор результатов после кампании: что сработало, что нет, выводы для следующей.'},
+      {q:'Зачем нужна база данных инфлюенсеров?',o:['Для красивых отчётов','Для хранения личных данных','Для накопления бенчмарков и сокращения времени на поиск в будущих кампаниях','Для юридической защиты'],a:2,e:'База «проверенных» инфлюенсеров с метриками экономит 60% времени на поиск и переговоры для следующих кампаний.'},
+    ]
+  },
+  middle: {
+    title:'Финальный экзамен · Middle',
+    subtitle:'Influence Strategist — стратегия и управление кампаниями',
+    minutes:25,
+    qs:[
+      {q:'Что входит в медиаплан?',o:['Только список инфлюенсеров','Список инфлюенсеров, форматы, расписание, бюджет, KPI','Только бюджет','Только дедлайны'],a:1,e:'Медиаплан включает: инфлюенсеров с охватами и ценами, форматы, расписание публикаций, бюджет и KPI.'},
+      {q:'Какой % бюджета рекомендуется на тест новых инфлюенсеров?',o:['5%','25%','50%','75%'],a:1,e:'Рекомендуемая структура: 60% — основные, 25% — тест новых, 10% — усиление, 5% — резерв.'},
+      {q:'Bottom of Funnel в influence-стратегии — это?',o:['Охватные коллабы с Mega','Экспертный контент от Micro','Nano с промокодами для прямых продаж','Тизерный контент'],a:2,e:'BoFu — прямые конверсии. Nano с высоким доверием и промокодами идеально работают на продажи.'},
+      {q:'ERR в Telegram — это?',o:['Engagement Reach Rate','Просмотры / Подписчики × 100%','Стоимость рекламы в канале','Тип аудитории'],a:1,e:'ERR = просмотры / подписчики × 100%. Норма для активного Telegram-канала: 30–60%.'},
+      {q:'Оптимальный разрыв между публикациями в мультиканальной кампании?',o:['1 день','2–3 дня','1 неделя','2 недели'],a:1,e:'2–3 дня создают эффект нарастания интереса. Больше 5 дней — аудитория «остывает».'},
+      {q:'Что такое нарратив кампании?',o:['Список хэштегов','Единая история, которую рассказывают все инфлюенсеры по-своему','Скрипт с точными фразами','Название кампании'],a:1,e:'Нарратив — суть истории кампании. Каждый инфлюенсер рассказывает её своими словами, но смысл единый.'},
+      {q:'Что обязательно фиксировать в договоре с инфлюенсером по закону РФ?',o:['Адрес проживания','Маркировку рекламы (#реклама/#ad) и регистрацию в ЕРИР','Дату рождения','Паспортные данные'],a:1,e:'С 2023 года: обязательная маркировка рекламы и регистрация в ЕРИР. Штраф до 500K ₽ для юрлиц.'},
+      {q:'Сколько дней занимает типичный цикл: договор → публикация?',o:['1–3 дня','7 дней','16–20 дней','Более месяца'],a:2,e:'День 0 договор → день 5 материалы → день 10 черновик → день 14 согласование → день 16 публикация.'},
+      {q:'Зачем нужен буфер 3–5 дней при планировании?',o:['Для SEO оптимизации','Для непредвиденных задержек (болезнь, правки, техпроблемы)','Для выбора хэштегов','Для оплаты'],a:1,e:'Буфер страхует от форс-мажоров. Никогда не планируй публикацию «день в день» с важным событием.'},
+      {q:'Что такое n8n?',o:['CRM-система','Биржа инфлюенсеров','Платформа автоматизации рабочих процессов с открытым кодом','Инструмент аналитики'],a:2,e:'n8n — автоматизация «произошло X → сделай Y» без программирования. Self-hosted бесплатно.'},
+      {q:'Сколько часов в неделю экономит n8n команде из 5 человек?',o:['1–2 часа','8–12 часов','20–30 часов','Не экономит'],a:1,e:'8–12 часов/неделю — эквивалент половины ставки ассистента при нулевой стоимости платформы.'},
+      {q:'Что такое Webhook в n8n?',o:['Тип инфлюенсера','URL, на который внешний сервис отправляет данные для запуска автоматизации','Облачное хранилище','Шаблон отчёта'],a:1,e:'Webhook — входящий URL-адрес. Когда сервис отправляет данные на него, n8n запускает workflow.'},
+      {q:'Лучшая платформа для B2B и профессиональной ниши?',o:['TikTok','Instagram Reels','Telegram','YouTube Shorts'],a:2,e:'Telegram — профессиональная аудитория, высокое доверие, ERR 30–60%, высокая конверсия.'},
+      {q:'Контентная воронка Top of Funnel предполагает?',o:['Nano с промокодами','Micro с экспертными обзорами','Macro/Mega для широкого охвата и знакомства с брендом','Только Stories'],a:2,e:'ToFu — знакомство аудитории с брендом. Macro и Mega создают широкий охват.'},
+      {q:'Средний CPM в Instagram Reels в России (2024)?',o:['5–20 ₽','150–400 ₽','1000–2000 ₽','5000 ₽+'],a:1,e:'Средний CPM в Instagram Reels: 150–400 ₽. Stories: 80–200 ₽. YouTube: 300–800 ₽.'},
+      {q:'ROI 200% означает?',o:['Убыток','Вернули вложения и заработали в 2 раза больше вложенного','Вернули только вложения','Потеряли половину бюджета'],a:1,e:'ROI 200%: на каждые 100 ₽ получили 300 ₽ (вложения + 200% прибыли). Отличный результат.'},
+      {q:'Что такое мультиканальная кампания?',o:['Реклама на одной платформе в разное время','Скоординированный запуск на нескольких платформах с единым нарративом','Реклама у разных инфлюенсеров без связи между собой','Повторная публикация одного поста'],a:1,e:'Мультиканальная кампания — скоординированный запуск на нескольких платформах с единой историей и нарастающим эффектом.'},
+      {q:'Какой Schedule Trigger использовать для автоматического отчёта каждую пятницу?',o:['Manual Trigger','Webhook Trigger','Schedule/Cron Trigger','HTTP Trigger'],a:2,e:'Schedule (Cron) Trigger запускает workflow по расписанию — каждую пятницу в заданное время.'},
+      {q:'Стоимость облачного n8n.cloud от?',o:['Бесплатно','$20/месяц','$200/месяц','$2000/месяц'],a:1,e:'n8n.cloud от $20/мес — без технических знаний, готов сразу. Self-hosted — бесплатно, нужен VPS.'},
+      {q:'Что автоматизировать в первую очередь?',o:['Поиск инфлюенсеров','Творческие решения','Еженедельные отчёты клиентам — 2 часа × N клиентов в неделю','Переговоры'],a:2,e:'Приоритет: частота × время задачи. Еженедельный отчёт: 2ч × 4 клиента = 8 часов/нед → 0.'},
+      {q:'Зачем нужна эксклюзивность в договоре?',o:['Чтобы инфлюенсер не уходил','Запрет рекламировать прямых конкурентов в период кампании','Обязательство публиковать каждый день','Ограничение контента одной темой'],a:1,e:'Эксклюзивность — запрет рекламировать конкурентов N дней до и после публикации. Защищает позицию бренда.'},
+      {q:'Права на контент после публикации — зачем фиксировать в договоре?',o:['Для учёта расходов','Чтобы бренд мог использовать контент в своих каналах без доп.оплаты','Только для YouTube','Только для юридической защиты'],a:1,e:'Без фиксации прав бренд не может использовать контент инфлюенсера в рекламе или соцсетях бренда.'},
+      {q:'Что такое Top of Funnel KPI?',o:['Promo code uses','Reach, Impressions, Brand Mentions','App installs','Sales'],a:1,e:'ToFu KPI: Reach, Impressions, Brand Mentions — метрики осведомлённости. BoFu: продажи, установки, промокоды.'},
+      {q:'Для чего нужны UTM-метки в influence-кампании?',o:['Для красивых ссылок','Отслеживания реального трафика и конверсий с каждой конкретной публикации','Для SEO','Для анализа ER'],a:1,e:'UTM позволяет в Google Analytics/Метрике видеть: сколько переходов и продаж принесла каждая публикация.'},
+      {q:'n8n можно развернуть на своём сервере...',o:['За $500/мес','Только в облаке','Бесплатно (self-hosted) на VPS от ~500 ₽/мес','Только на Windows'],a:2,e:'n8n self-hosted — полностью бесплатно. Нужен VPS-сервер (Hetzner, Timeweb от 500 ₽/мес). Установка 15 минут.'},
+      {q:'Что такое контент-стратегия для influence?',o:['Список постов на месяц','Система распределения контента по уровням воронки и типам инфлюенсеров','Правила написания текстов','Бюджет на контент'],a:1,e:'Контент-стратегия определяет: кто что рассказывает, на каком этапе воронки, в каком формате и на какой платформе.'},
+      {q:'Какой процент бюджета — резерв?',o:['0%','5%','20%','50%'],a:1,e:'Рекомендуемый резерв — 5% бюджета. Страхует от непредвиденных расходов, замен и срочных решений.'},
+      {q:'Что значит «медиаплан — живой документ»?',o:['Его нужно распечатывать','Его обновляют в процессе кампании, фиксируя отклонения от плана','Он автоматически заполняется','Он хранится в облаке'],a:1,e:'Медиаплан обновляется по ходу кампании: инфлюенсер не вышел в срок, метрики отличаются от плановых.'},
+      {q:'Что такое co-creation с инфлюенсером?',o:['Совместное ведение аккаунта','Инфлюенсер участвует в разработке самого продукта (капсула, лимитированный выпуск)','Бесплатное сотрудничество','Репост контента бренда'],a:1,e:'Co-creation: инфлюенсер вкладывается в создание продукта. Максимальная нативность — он продаёт своё.'},
+      {q:'Лучшее время публикации для B2B-ниши?',o:['Воскресенье 8:00','Вторник–четверг 18:00–22:00','Суббота 14:00','Ежедневно в 6:00'],a:1,e:'Вт–Чт 18:00–22:00 — пик активности для большинства ниш. Выходные — ниже вовлечённость в B2B.'},
+      {q:'Что такое синергия в мультиканальной кампании?',o:['Использование одного инфлюенсера','Усиливающий эффект от скоординированных публикаций на разных платформах','Снижение бюджета','Автоматизация'],a:1,e:'Синергия: пользователь видит упоминание бренда в Telegram, затем Reels, затем YouTube — создаётся эффект «везде говорят».'},
+    ]
+  },
+  senior: {
+    title:'Финальный экзамен · Senior',
+    subtitle:'Influence Expert — лидерство, бизнес и масштабирование',
+    minutes:25,
+    qs:[
+      {q:'Что главное на уровне Senior?',o:['Лично делать все кампании','Создать систему, где команда работает хорошо без участия Senior в каждом решении','Иметь максимальный бюджет','Работать больше всех'],a:1,e:'Senior отвечает за систему и результаты команды, а не за личное исполнение задач.'},
+      {q:'Оптимальный состав influence-команды?',o:['1–2 человека','5 человек с чёткими ролями','10–15 человек','Чем больше, тем лучше'],a:1,e:'5 человек с чёткими ролями эффективнее 8 без структуры. Роли создают ответственность.'},
+      {q:'Что такое P&L?',o:['Платформа автоматизации','Отчёт о прибылях и убытках (Profit & Loss)','Тип договора','Метрика эффективности'],a:1,e:'P&L (Profit & Loss) — финансовый отчёт: выручка, себестоимость, валовая прибыль, операционные расходы.'},
+      {q:'Маржа здорового influence-агентства?',o:['5–10%','20–35%','50–60%','70–80%'],a:1,e:'Норма маржи: 20–35%. Ниже 15% — тревожный сигнал. Нужно поднять ставки или оптимизировать процессы.'},
+      {q:'Лучшая модель для долгосрочных клиентов?',o:['Только performance-based','Только project fee','Гибридная: базовый ретейнер + performance-бонус за KPI','Бартер'],a:2,e:'Гибрид: ретейнер обеспечивает стабильность, бонус мотивирует обе стороны на результат.'},
+      {q:'Три рычага масштабирования агентства?',o:['Больше клиентов, больше сотрудников, больше офисов','Стандартизация, автоматизация (n8n), специализация','Реклама, PR, конференции','Только нанять хороших людей'],a:1,e:'Стандартизация процессов + автоматизация рутины (n8n) + специализация команд по нишам = масштаб без хаоса.'},
+      {q:'Что такое Gross Margin?',o:['Чистая прибыль','Валовая прибыль = Выручка − Прямые затраты (COGS)','Месячный оборот','CAC — стоимость привлечения клиента'],a:1,e:'Gross Margin = Выручка − COGS. Показывает эффективность до учёта операционных расходов (зарплаты, офис).'},
+      {q:'Признак масштабируемого агентства?',o:['Основатель контролирует каждое решение','Агентство работает без основателя 2 недели без сбоев','Большой штат сотрудников','Высокий оборот'],a:1,e:'«2 недели без основателя» — главный тест на масштабируемость. Если без тебя всё встаёт — это фриланс.'},
+      {q:'Как говорить с CMO/CEO о результатах кампании?',o:['Через охват и лайки','Через CAC, LTV, долю рынка, конверсию vs альтернативы','Через красивые примеры контента','Через количество инфлюенсеров'],a:1,e:'C-level думает категориями ROI, CAC, LTV. «Охватили 12% ЦА» убедительнее, чем «охват 2 миллиона».'},
+      {q:'Как обосновать цену клиенту?',o:['Сравнить с конкурентами','Через ROI прошлых кампаний и стоимость альтернатив (инхаус)','Снизить цену без объяснений','Добавить бонусы'],a:1,e:'«Наши кампании дают ROI 150–200%. Инхаус-специалист стоит 150K+ инструменты. Мы — 3 специалиста за 250K».'},
+      {q:'Что такое амбассадор бренда?',o:['Любой блогер с 1M+','Инфлюенсер на долгосрочном контракте 6–12+ мес, реально использующий и верящий в продукт','PR-специалист','Медийный журналист'],a:1,e:'Амбассадор — долгосрочный партнёр. Искренность считывается аудиторией — это нельзя купить разовой кампанией.'},
+      {q:'Что такое «бутылочное горлышко» роста агентства?',o:['Нехватка клиентов','Все ключевые решения идут только через основателя','Мало инфлюенсеров в базе','Высокие налоги'],a:1,e:'Основатель как единственная точка решений — главный тормоз роста. Решение: делегирование + стандарты.'},
+      {q:'Правильное делегирование включает?',o:['«Сделай что-нибудь, разберёшься»','Чёткий результат + ресурсы + дедлайн + промежуточная точка проверки','Полную свободу без контроля','Ежечасный контроль'],a:1,e:'Делегирование = конкретный ожидаемый результат + ресурсы + дедлайн + промежуточная проверка (не финальная).'},
+      {q:'Что такое стратегический альянс в influence?',o:['Слияние двух агентств','Совместная кампания двух брендов с разделением аудитории и затрат','Одинаковые инфлюенсеры у разных брендов','Конкуренция за инфлюенсеров'],a:1,e:'Альянс: два бренда с пересекающейся, но неконкурирующей аудиторией. Пример: фитнес + здоровое питание.'},
+      {q:'Что такое co-creation с инфлюенсером на уровне Senior?',o:['Совместное ведение соцсетей','Инфлюенсер участвует в разработке продукта — капсульная коллекция, именной продукт','Бесплатное сотрудничество','Репосты'],a:1,e:'Co-creation создаёт максимальную нативность: инфлюенсер продаёт своё творение — это не реклама.'},
+      {q:'Сколько часов в неделю экономит полная n8n автоматизация?',o:['5 часов','12 часов','~24 часа','Ничего — ручной труд важнее'],a:2,e:'Отчёты + трекинг публикаций + онбординг + напоминания + P&L дашборд ≈ 24.5 часа/нед → 0.'},
+      {q:'Что такое brand community через инфлюенсеров?',o:['Закрытый чат инфлюенсеров','Сообщество лояльных потребителей, сформированное вокруг бренда через инфлюенсеров','Список подрядчиков','Корпоративный Telegram-канал'],a:1,e:'Brand community — долгосрочный актив: лояльная аудитория, объединённая вокруг бренда благодаря инфлюенсерам.'},
+      {q:'Первые 30 дней онбординга нового сотрудника?',o:['Сразу самостоятельный крупный проект','Структура: изучение, теневой режим, задачи с менторством','Отправить на конференцию','Дать полный доступ ко всему сразу'],a:1,e:'Структурированный онбординг: изучение материалов → тень → первые задачи с проверкой → самостоятельность.'},
+      {q:'Как работает performance-based модель?',o:['Фиксированная ежемесячная оплата','Оплата % от достигнутых KPI (продажи, лиды, установки)','Бартер услугами','Оплата только за охват'],a:1,e:'Performance-based: агентство получает % от реальных результатов (продажи, промокоды). Высокий риск и награда.'},
+      {q:'Что такое P&L review?',o:['Презентация для клиента','Ежемесячный анализ финансовых результатов: план vs факт по выручке и расходам','Технический аудит инструментов','Оценка инфлюенсеров'],a:1,e:'P&L review — регулярный анализ финансов агентства. Позволяет видеть рентабельность по клиентам и направлениям.'},
+      {q:'Как правильно снижать цену при торге?',o:['Снижать гонорар за тот же объём работ','Снижать объём работ пропорционально снижению цены','Давать скидку на весь пакет услуг','Никогда не снижать'],a:1,e:'«Меньше платите — меньше получаете». Никогда не снижай цену без уменьшения объёма. Это рыночная позиция.'},
+      {q:'Структура доходов зрелого агентства?',o:['100% разовые проекты','60–70% ретейнер, 20–30% project fee, 5–10% performance','50% ретейнер, 50% бартер','100% performance'],a:1,e:'Основа — ретейнер (предсказуемость). Project fee — разовые кампании. Performance — мотивация на результат.'},
+      {q:'Что такое KPI для Analytics Lead?',o:['Количество инфлюенсеров в базе','Скорость сдачи постаналитики, точность прогнозов охвата, % клиентов с отчётом вовремя','Количество переговоров','Размер бюджетов клиентов'],a:1,e:'Analytics Lead отвечает за качество и скорость аналитики: своевременные отчёты и точность прогнозов.'},
+      {q:'Что такое brand building через инфлюенсеров?',o:['Разовые кампании для продаж','Долгосрочная работа с амбассадорами для формирования устойчивого восприятия бренда','Только вирусный контент','Исключительно Mega-инфлюенсеры'],a:1,e:'Brand building — системная работа: амбассадоры, co-creation, events, community. Горизонт 6–24 месяца.'},
+      {q:'Почему специализация ускоряет масштабирование?',o:['Уменьшает количество клиентов','Команды по нишам работают глубже и быстрее, что позволяет брать более высокую цену','Сокращает штат','Упрощает бухгалтерию'],a:1,e:'Специализированная команда (beauty, tech, gaming) быстрее, качественнее и убедительнее для клиентов ниши.'},
+      {q:'Что такое EBITDA в контексте агентства?',o:['Тип контракта','Операционная прибыль до налогов, амортизации и процентов','Метрика влияния','Стоимость инфлюенсера'],a:1,e:'EBITDA = Операционная прибыль до налогов, амортизации. Ключевой показатель здоровья бизнеса агентства.'},
+      {q:'Что значит «трекинг времени команды» для P&L?',o:['Проверка опоздания на работу','Подсчёт часов на каждого клиента для проверки рентабельности','Оценка производительности','Расчёт сверхурочных'],a:1,e:'Трекинг времени показывает: сколько часов уходит на клиента. Если клиент требует 3x больше времени — он убыточен.'},
+      {q:'Как поступить с убыточным клиентом?',o:['Продолжать работу ради репутации','Проанализировать причины и либо перезаключить договор с новой ценой, либо отказаться','Уволить сотрудников','Взять кредит'],a:1,e:'20% клиентов часто приносят 80% прибыли. Убыточный клиент «съедает» ресурсы прибыльных проектов.'},
+      {q:'Что такое content strategist в influence-команде?',o:['Технический специалист','Автор текстов и создатель стратегии контента, брифов, согласования материалов','Финансовый директор','Специалист по найму'],a:1,e:'Content Strategist: контентная стратегия, написание брифов, согласование черновиков, управление tone of voice.'},
+      {q:'Системный brand building vs разовые кампании — ключевое отличие?',o:['Системный дешевле','Разовые дают долгосрочный эффект','Системный создаёт устойчивое восприятие за 6–24 мес, разовые дают краткосрочный всплеск','Разовые требуют амбассадоров'],a:2,e:'Разовые: 1–4 недели эффект. Системный: 6–24 месяца, амбассадоры, community, events, co-creation.'},
+      {q:'Что такое «операционная система агентства» на n8n?',o:['Операционная система компьютера','Единая сеть автоматизированных флоу для всех ключевых процессов: отчёты, онбординг, трекинг, P&L','Программное обеспечение','CRM-система'],a:1,e:'Зрелое агентство: CRM, отчёты, трекинг публикаций, онбординг, P&L — всё связано в единую автоматизированную систему.'},
+    ]
+  }
+};
+
+let curGrade=null, questions=[], current=0, answers=[], answered=false, timeLeft=0, timerID=null;
+const GL={junior:'Junior',middle:'Middle',senior:'Senior'};
+
+function renderPicker(){
+  document.getElementById('gradeCards').innerHTML=['junior','middle','senior'].map(g=>{
+    const unlocked=EL.isExamUnlocked(user.id,g);
+    const best=EL.getBestExamScore(user.id,g);
+    const hasCert=EL.hasCert(user.id,g);
+    const prev=g==='middle'?'junior':g==='senior'?'middle':null;
+    const prevDone=!prev||EL.isExamUnlocked(user.id,prev);
+    const locked=!unlocked||!prevDone;
+    const emoji={junior:'🎯',middle:'⚡',senior:'👑'}[g];
+    return `<div class="gc${locked?' gc-lock':''}" onclick="${locked?'':` startExam('${g}')`}">
+      <div class="gc-emoji">${emoji}</div>
+      <div class="gc-title">${GL[g]}</div>
+      <div class="gc-desc">${{junior:'Основы Influence-маркетинга',middle:'Стратегия и управление кампаниями',senior:'Лидерство, бизнес и масштабирование'}[g]}</div>
+      <div class="gc-info">
+        <span class="gc-tag">30 вопросов</span>
+        <span class="gc-tag">25 минут</span>
+        <span class="gc-tag">Порог 75%</span>
+      </div>
+      ${hasCert?`<div class="gc-pass">🏆 Сертификат получен</div>`:
+        best?`<div class="gc-score"><div class="gc-score-n" style="color:${best.passed?'var(--gr)':'var(--rd)'}">${best.pct}%</div></div>
+              <div class="gc-attempts">Лучший результат · ${EL.getExamAttempts(user.id,g)} попытки</div>`:''}
+      ${locked&&!unlocked?`<div class="gc-lock-msg">Сначала пройди все уроки ${GL[g]}</div>`:''}
+      ${locked&&unlocked&&!prevDone?`<div class="gc-lock-msg">Сначала сдай экзамен ${GL[prev]}</div>`:''}
+    </div>`;
+  }).join('');
+}
+
+function startExam(grade){
+  curGrade=grade; questions=[...EXAMS[grade].qs]; current=0; answers=[]; answered=false;
+  timeLeft=EXAMS[grade].minutes*60;
+  document.getElementById('picker').style.display='none';
+  document.getElementById('examBlock').classList.add('show');
+  document.getElementById('exTitle').textContent=EXAMS[grade].title;
+  document.getElementById('exMeta').textContent=EXAMS[grade].subtitle;
+  renderQ();
+  clearInterval(timerID);
+  timerID=setInterval(()=>{
+    timeLeft--;
+    const m=Math.floor(timeLeft/60),s=timeLeft%60;
+    const tv=document.getElementById('timerVal');
+    const tb=document.getElementById('exTimer');
+    if(tv)tv.textContent=`${m}:${s.toString().padStart(2,'0')}`;
+    if(tb&&timeLeft<=120)tb.classList.add('warn');
+    if(timeLeft<=0){clearInterval(timerID);finishExam();}
+  },1000);
+}
+
+function renderQ(){
+  const q=questions[current]; const L=['А','Б','В','Г'];
+  document.getElementById('qProgLabel').textContent=`Вопрос ${current+1} из ${questions.length}`;
+  const pct=Math.round((current+1)/questions.length*100);
+  document.getElementById('qProgPct').textContent=pct+'%';
+  document.getElementById('qBar').style.setProperty('--w',pct+'%');
+  const nb=document.getElementById('nextBtn');
+  nb.textContent=current===questions.length-1?'Завершить экзамен ✓':'Следующий вопрос →';
+  nb.classList.remove('on');
+  answered=false;
+  document.getElementById('qArea').innerHTML=`
+    <div class="qcard">
+      <div class="qnum">Вопрос ${current+1} из ${questions.length}</div>
+      <div class="qtext">${q.q}</div>
+      <div class="opts">${q.o.map((o,i)=>`<div class="opt" id="o${i}" onclick="pick(${i})"><div class="ol">${L[i]}</div><div class="ot">${o}</div></div>`).join('')}</div>
+      <div class="fb" id="fb"><div class="fbt" id="fbt"></div><div class="fbd" id="fbd"></div></div>
+    </div>`;
+}
+
+function pick(i){
+  if(answered)return; answered=true;
+  const q=questions[current];const ok=i===q.a;
+  answers.push({q:q.q,sel:i,correct:q.a,ok,e:q.e,opts:q.o});
+  document.querySelectorAll('.opt').forEach(o=>o.classList.add('dis'));
+  document.getElementById(`o${i}`).classList.add(ok?'ok':'err');
+  if(!ok)document.getElementById(`o${q.a}`).classList.add('ok');
+  const fb=document.getElementById('fb');
+  fb.className=`fb show ${ok?'ok':'err'}`;
+  document.getElementById('fbt').textContent=ok?'✅ Верно!':'❌ Неверно';
+  document.getElementById('fbd').textContent=q.e;
+  document.getElementById('nextBtn').classList.add('on');
+}
+
+function nextQ(){current++;if(current>=questions.length){finishExam();return;}renderQ();}
+
+function finishExam(){
+  clearInterval(timerID);
+  const correct=answers.filter(a=>a.ok).length;
+  const pct=Math.round(correct/questions.length*100);
+  const passed=pct>=75;
+  EL.saveExamResult(user.id,curGrade,correct,questions.length,passed);
+  document.getElementById('examBlock').classList.remove('show');
+  document.getElementById('examBlock').style.display='none';
+  const rb=document.getElementById('resultBlock');
+  rb.classList.add('show');
+
+  const certBlock=passed?`
+    <div class="cert-banner">
+      <div class="cb-title">🏆 Поздравляем! Сертификат получен</div>
+      <div class="cb-sub">Ты подтвердил компетенции уровня <strong>${GL[curGrade]}</strong> с результатом ${pct}%</div>
+      <a href="certificate.html?uid=${user.id}&grade=${curGrade}" target="_blank" class="btn btn-accent">Открыть сертификат →</a>
+    </div>`:'';
+
+  const revH=answers.slice(0,10).map((a,i)=>`
+    <div style="background:var(--s);border:1px solid var(--bd);border-radius:var(--r2);padding:16px;margin-bottom:10px">
+      <div style="font-size:13px;font-weight:700;margin-bottom:8px">${i+1}. ${a.q}</div>
+      <div style="display:flex;align-items:center;gap:7px;font-size:12px;padding:5px 9px;border-radius:7px;margin-bottom:3px;font-weight:600;background:${a.ok?'rgba(46,204,113,0.08)':'rgba(231,76,60,0.07)'};color:${a.ok?'var(--gr)':'var(--rd)'}">${a.ok?'✓':'✗'} ${a.opts[a.sel]}</div>
+      ${!a.ok?`<div style="display:flex;align-items:center;gap:7px;font-size:12px;padding:5px 9px;border-radius:7px;background:rgba(46,204,113,0.08);color:var(--gr);font-weight:600">✓ ${a.opts[a.correct]}</div>`:''}
+      <div style="font-size:11px;color:var(--tx2);margin-top:6px;line-height:1.55">${a.e}</div>
+    </div>`).join('');
+
+  rb.innerHTML=`
+    <div class="rc ${passed?'rc-pass':'rc-fail'}">${pct}%</div>
+    <div class="rt">${passed?'Экзамен сдан!':'Нужно повторить'}</div>
+    <div class="rsu">${passed?`Поздравляем! Ты прошёл финальный экзамен уровня ${GL[curGrade]}.`:`Результат ниже 75%. Повтори материал и попробуй снова.`}</div>
+    <div class="rstats">
+      <div class="rsi"><div class="rsin" style="color:var(--gr)">${correct}</div><div class="rsil">Правильных</div></div>
+      <div class="rsi"><div class="rsin" style="color:var(--rd)">${questions.length-correct}</div><div class="rsil">Ошибок</div></div>
+      <div class="rsi"><div class="rsin" style="color:var(--y)">75%</div><div class="rsil">Порог</div></div>
+      <div class="rsi"><div class="rsin">${EL.getExamAttempts(user.id,curGrade)}</div><div class="rsil">Попытки</div></div>
+    </div>
+    ${certBlock}
+    <div class="rbtns">
+      ${!passed?`<button class="btn btn-ghost btn-sm" onclick="retryExam()">🔄 Попробовать снова</button>`:''}
+      <a href="dashboard.html" class="btn btn-accent btn-sm">Кабинет →</a>
+    </div>
+    <div style="text-align:left;margin-top:28px;border-top:1px solid var(--bd);padding-top:24px">
+      <div style="font-family:'Unbounded',sans-serif;font-size:16px;font-weight:800;margin-bottom:14px">Разбор первых 10 ответов</div>
+      ${revH}
+    </div>`;
+}
+
+function retryExam(){
+  document.getElementById('resultBlock').classList.remove('show');
+  document.getElementById('resultBlock').innerHTML='';
+  document.getElementById('examBlock').style.display='';
+  startExam(curGrade);
+}
+
+// URL param to auto-start grade
+const urlGrade=new URLSearchParams(location.search).get('grade');
+renderPicker();
+if(urlGrade && EXAMS[urlGrade] && EL.isExamUnlocked(user.id,urlGrade)){
+  startExam(urlGrade);
+}
+</script>
+</body>
+</html>

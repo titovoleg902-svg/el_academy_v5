@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Админ-панель — EL Influence Academy</title>
+  <link rel="stylesheet" href="style.css"/>
+  <style>
+    /* LOGIN GATE */
+    .gate{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:999;padding:20px}
+    .gate-card{background:var(--s);border:1px solid var(--bd);border-radius:var(--r4);padding:48px;width:100%;max-width:380px;text-align:center;animation:fadeUp 0.4s ease}
+    .gate-icon{width:64px;height:64px;background:rgba(155,89,182,0.15);border-radius:var(--r3);display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 20px;border:1px solid rgba(155,89,182,0.25)}
+    .gate-title{font-family:'Unbounded',sans-serif;font-size:20px;font-weight:800;margin-bottom:6px}
+    .gate-sub{font-size:13px;color:var(--tx3);margin-bottom:28px;font-weight:500}
+    .gate-input{width:100%;background:var(--s2);border:1.5px solid var(--bd);color:var(--tx);padding:14px 16px;border-radius:var(--r2);font-size:15px;font-family:'Manrope',sans-serif;outline:none;text-align:center;letter-spacing:2px;transition:all 0.2s;margin-bottom:14px}
+    .gate-input:focus{border-color:var(--pu,#9B59B6);box-shadow:0 0 0 3px rgba(155,89,182,0.15)}
+    .gate-btn{width:100%;padding:14px;background:#7C3AED;color:#fff;border:none;border-radius:100px;font-size:15px;font-weight:800;cursor:pointer;font-family:'Manrope',sans-serif;transition:all 0.2s}
+    .gate-btn:hover{background:#6D28D9;transform:translateY(-1px)}
+    .gate-err{background:rgba(231,76,60,0.1);border:1px solid rgba(231,76,60,0.25);border-radius:var(--r2);padding:10px;font-size:13px;color:#ff6b6b;margin-bottom:14px;display:none;font-weight:500}
+    .gate-err.show{display:block;animation:fadeUp 0.2s ease}
+
+    /* ADMIN LAYOUT */
+    .admin-body{display:none}
+    .admin-body.show{display:block}
+    .adm-header{background:var(--bg2);border-bottom:1px solid var(--bd);padding:0 40px;height:68px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+    .adm-logo{font-family:'Unbounded',sans-serif;font-weight:800;font-size:13px;display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--tx)}
+    .adm-mark{width:34px;height:34px;background:#7C3AED;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;color:#fff;flex-shrink:0}
+    .adm-badge{background:rgba(155,89,182,0.15);border:1px solid rgba(155,89,182,0.3);color:#a78bfa;padding:4px 12px;border-radius:100px;font-size:11px;font-weight:700}
+    .adm-exit{background:rgba(231,76,60,0.1);color:#ff6b6b;border:1px solid rgba(231,76,60,0.2);padding:8px 18px;border-radius:100px;font-size:13px;font-weight:700;cursor:pointer;font-family:'Manrope',sans-serif;transition:all 0.2s}
+    .adm-exit:hover{background:rgba(231,76,60,0.2)}
+
+    .adm-page{max-width:1100px;margin:0 auto;padding:36px 32px 80px}
+
+    /* STATS */
+    .stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:28px}
+    .stat-c{background:var(--s);border:1px solid var(--bd);border-radius:var(--r3);padding:22px}
+    .stat-c-n{font-family:'Unbounded',sans-serif;font-size:32px;font-weight:900;margin-bottom:4px}
+    .stat-c-l{font-size:12px;color:var(--tx3);font-weight:600}
+
+    /* TABS */
+    .adm-tabs{display:flex;gap:4px;margin-bottom:24px;background:var(--s);border:1px solid var(--bd);border-radius:var(--r2);padding:4px;width:fit-content}
+    .adm-tab{padding:9px 20px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;border:none;background:transparent;color:var(--tx3);font-family:'Manrope',sans-serif;transition:all 0.2s}
+    .adm-tab.active{background:var(--s3);color:var(--tx)}
+
+    /* TABLE */
+    .adm-table-wrap{background:var(--s);border:1px solid var(--bd);border-radius:var(--r3);overflow:hidden}
+    .adm-table{width:100%;border-collapse:collapse}
+    .adm-table th{background:var(--s2);text-align:left;font-size:10px;color:var(--tx3);font-weight:700;padding:12px 16px;letter-spacing:1px;text-transform:uppercase;border-bottom:1px solid var(--bd)}
+    .adm-table td{padding:13px 16px;font-size:13px;border-bottom:1px solid rgba(255,255,255,0.04);vertical-align:middle}
+    .adm-table tr:last-child td{border-bottom:none}
+    .adm-table tr:hover td{background:var(--s2)}
+    .user-av{width:32px;height:32px;border-radius:50%;background:var(--y);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#000;flex-shrink:0}
+    .user-row{display:flex;align-items:center;gap:10px}
+    .u-name{font-size:13px;font-weight:700}
+    .u-email{font-size:11px;color:var(--tx3)}
+    .prog-cell{min-width:140px}
+    .prog-label{display:flex;justify-content:space-between;font-size:11px;color:var(--tx3);margin-bottom:4px;font-weight:600}
+    .cert-pill{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:100px;font-size:10px;font-weight:700}
+    .cp-j{background:rgba(46,204,113,0.15);color:var(--gr)}
+    .cp-m{background:rgba(255,214,0,0.12);color:var(--y)}
+    .cp-s{background:rgba(255,107,53,0.12);color:var(--ora)}
+    .del-btn{background:rgba(231,76,60,0.1);color:#ff6b6b;border:1px solid rgba(231,76,60,0.2);padding:5px 12px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;font-family:'Manrope',sans-serif;transition:all 0.2s}
+    .del-btn:hover{background:rgba(231,76,60,0.2)}
+
+    /* EMPTY */
+    .empty-state{text-align:center;padding:60px 20px;color:var(--tx3)}
+    .empty-state p{font-size:14px;margin-top:8px}
+
+    /* SECTION */
+    .adm-section{display:none}
+    .adm-section.active{display:block;animation:fadeUp 0.3s ease}
+
+    /* CERT VIEWER */
+    .cert-row{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:var(--s);border:1px solid var(--bd);border-radius:var(--r2);margin-bottom:10px}
+    .cert-info strong{font-size:14px;font-weight:700;display:block;margin-bottom:2px}
+    .cert-info span{font-size:12px;color:var(--tx3)}
+    .view-cert-btn{background:rgba(255,214,0,0.1);color:var(--y);border:1px solid rgba(255,214,0,0.2);padding:7px 16px;border-radius:100px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Manrope',sans-serif;transition:all 0.2s;text-decoration:none;display:inline-block}
+    .view-cert-btn:hover{background:rgba(255,214,0,0.2)}
+
+    @media(max-width:900px){.stats-row{grid-template-columns:1fr 1fr}.adm-header{padding:0 16px}.adm-page{padding:24px 16px 60px}}
+  </style>
+</head>
+<body>
+
+<!-- GATE -->
+<div class="gate" id="gate">
+  <div class="gate-card">
+    <div class="gate-icon">🔐</div>
+    <div class="gate-title">Административный доступ</div>
+    <div class="gate-sub">EL Influence Academy · Только для администратора</div>
+    <div class="gate-err" id="gateErr">Неверный пароль</div>
+    <input class="gate-input" id="gatePwd" type="password" placeholder="••••••••••" onkeydown="if(event.key==='Enter')checkGate()"/>
+    <button class="gate-btn" onclick="checkGate()">Войти в панель →</button>
+  </div>
+</div>
+
+<!-- ADMIN BODY -->
+<div class="admin-body" id="adminBody">
+
+  <div class="adm-header">
+    <a href="index.html" class="adm-logo">
+      <div class="adm-mark">EL</div>
+      <div>EL Influence Academy<span style="font-family:'Manrope',sans-serif;font-size:10px;color:var(--tx3);font-weight:500;display:block;margin-top:1px">Admin Panel</span></div>
+    </a>
+    <div style="display:flex;align-items:center;gap:12px">
+      <span class="adm-badge">👑 Администратор</span>
+      <button class="adm-exit" onclick="exitAdmin()">Выйти из панели</button>
+    </div>
+  </div>
+
+  <div class="adm-page">
+
+    <div style="margin-bottom:28px">
+      <div class="section-label">Управление</div>
+      <div class="section-title">Админ-панель</div>
+      <p style="color:var(--tx3);font-size:14px;font-weight:500">Обзор студентов, прогресса и сертификатов</p>
+    </div>
+
+    <!-- STATS -->
+    <div class="stats-row" id="statsRow"></div>
+
+    <!-- TABS -->
+    <div class="adm-tabs">
+      <button class="adm-tab active" onclick="showTab('users')">👥 Студенты</button>
+      <button class="adm-tab" onclick="showTab('certs')">🏆 Сертификаты</button>
+      <button class="adm-tab" onclick="showTab('exams')">📝 Экзамены</button>
+    </div>
+
+    <!-- USERS -->
+    <div class="adm-section active" id="sec-users">
+      <div class="adm-table-wrap">
+        <table class="adm-table" id="usersTable">
+          <thead><tr>
+            <th>Студент</th>
+            <th>Зарегистрирован</th>
+            <th>Прогресс</th>
+            <th>Тестов</th>
+            <th>Сертификаты</th>
+            <th>Последняя активность</th>
+            <th>Действия</th>
+          </tr></thead>
+          <tbody id="usersBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- CERTS -->
+    <div class="adm-section" id="sec-certs">
+      <div id="certsBody"></div>
+    </div>
+
+    <!-- EXAMS -->
+    <div class="adm-section" id="sec-exams">
+      <div class="adm-table-wrap">
+        <table class="adm-table">
+          <thead><tr>
+            <th>Студент</th>
+            <th>Грейд</th>
+            <th>Лучший результат</th>
+            <th>Попыток</th>
+            <th>Статус</th>
+            <th>Дата лучшего</th>
+          </tr></thead>
+          <tbody id="examsBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script>
+// CHECK SESSION ON LOAD
+if (EL.isAdminSession()) showAdmin();
+
+function checkGate() {
+  const pwd = document.getElementById('gatePwd').value;
+  if (EL.checkAdminPwd(pwd)) {
+    EL.setAdminSession();
+    showAdmin();
+  } else {
+    const e = document.getElementById('gateErr');
+    e.classList.add('show');
+    setTimeout(() => e.classList.remove('show'), 3000);
+    document.getElementById('gatePwd').value = '';
+    document.getElementById('gatePwd').classList.add('err');
+    setTimeout(() => document.getElementById('gatePwd').classList.remove('err'), 500);
+  }
+}
+
+function showAdmin() {
+  document.getElementById('gate').style.display = 'none';
+  document.getElementById('adminBody').classList.add('show');
+  renderAll();
+}
+
+function exitAdmin() {
+  EL.clearAdminSession();
+  window.location.href = 'index.html';
+}
+
+function showTab(name) {
+  document.querySelectorAll('.adm-tab').forEach((t,i) => {
+    const tabs = ['users','certs','exams'];
+    t.classList.toggle('active', tabs[i] === name);
+  });
+  document.querySelectorAll('.adm-section').forEach(s => s.classList.remove('active'));
+  document.getElementById('sec-'+name).classList.add('active');
+}
+
+function renderAll() {
+  renderStats();
+  renderUsers();
+  renderCerts();
+  renderExams();
+}
+
+function renderStats() {
+  const s = EL.getAdminStats();
+  document.getElementById('statsRow').innerHTML = `
+    <div class="stat-c"><div class="stat-c-n" style="color:var(--y)">${s.total}</div><div class="stat-c-l">Всего студентов</div></div>
+    <div class="stat-c"><div class="stat-c-n" style="color:var(--gr)">${s.active}</div><div class="stat-c-l">Активны (7 дней)</div></div>
+    <div class="stat-c"><div class="stat-c-n" style="color:var(--ora)">${s.certs}</div><div class="stat-c-l">Сертификатов выдано</div></div>
+    <div class="stat-c"><div class="stat-c-n">${s.avgProg}%</div><div class="stat-c-l">Средний прогресс</div></div>`;
+}
+
+function renderUsers() {
+  const users = EL.getAllUsers();
+  if (!users.length) {
+    document.getElementById('usersBody').innerHTML = `<tr><td colspan="7"><div class="empty-state">👤<p>Студентов пока нет</p></div></td></tr>`;
+    return;
+  }
+  const gl = {junior:'Junior',middle:'Middle',senior:'Senior'};
+  document.getElementById('usersBody').innerHTML = users.map(u => {
+    const overall = EL.getOverallProgress(u.id);
+    const certs = (u.certificates||[]);
+    const certPills = certs.length
+      ? certs.map(c => `<span class="cert-pill cp-${c.grade.slice(0,1)}">${gl[c.grade]}</span>`).join(' ')
+      : '<span style="color:var(--tx3);font-size:11px">—</span>';
+    const tests = (u.testResults||[]).length;
+    const lastAct = u.lastActivity ? new Date(u.lastActivity).toLocaleDateString('ru') : '—';
+    const reg = new Date(u.createdAt).toLocaleDateString('ru');
+    return `<tr>
+      <td><div class="user-row">
+        <div class="user-av">${u.avatar}</div>
+        <div><div class="u-name">${u.name}</div><div class="u-email">${u.email}</div></div>
+      </div></td>
+      <td style="color:var(--tx3);font-size:12px">${reg}</td>
+      <td class="prog-cell">
+        <div class="prog-label"><span>Прогресс</span><span>${overall}%</span></div>
+        <div class="pbar"><div class="pbar-fill pbar-grad" style="--w:${overall}%"></div></div>
+      </td>
+      <td style="font-weight:700">${tests}</td>
+      <td>${certPills}</td>
+      <td style="color:var(--tx3);font-size:12px">${lastAct}</td>
+      <td><button class="del-btn" onclick="deleteUser('${u.id}')">Удалить</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function renderCerts() {
+  const users = EL.getAllUsers();
+  const gl = {junior:'Junior · Influence Specialist',middle:'Middle · Influence Strategist',senior:'Senior · Influence Expert'};
+  let html = '';
+  users.forEach(u => {
+    (u.certificates||[]).forEach(c => {
+      html += `<div class="cert-row">
+        <div style="display:flex;align-items:center;gap:14px">
+          <div class="user-av">${u.avatar}</div>
+          <div class="cert-info">
+            <strong>${u.name}</strong>
+            <span>${gl[c.grade]||c.grade} · ${c.score}% · ${c.certId}</span>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="font-size:12px;color:var(--tx3)">${new Date(c.issuedAt).toLocaleDateString('ru')}</span>
+          <a href="certificate.html?uid=${u.id}&grade=${c.grade}" target="_blank" class="view-cert-btn">Просмотр →</a>
+        </div>
+      </div>`;
+    });
+  });
+  document.getElementById('certsBody').innerHTML = html ||
+    '<div class="empty-state" style="background:var(--s);border:1px solid var(--bd);border-radius:var(--r3);padding:60px">🏆<p>Сертификатов пока нет</p></div>';
+}
+
+function renderExams() {
+  const users = EL.getAllUsers();
+  const grades = ['junior','middle','senior'];
+  const gl = {junior:'Junior',middle:'Middle',senior:'Senior'};
+  let rows = '';
+  users.forEach(u => {
+    grades.forEach(g => {
+      const best = EL.getBestExamScore(u.id, g);
+      const attempts = EL.getExamAttempts(u.id, g);
+      if (attempts === 0) return;
+      rows += `<tr>
+        <td><div class="user-row">
+          <div class="user-av">${u.avatar}</div>
+          <div><div class="u-name">${u.name}</div><div class="u-email">${u.email}</div></div>
+        </div></td>
+        <td><span class="badge badge-${g}">${gl[g]}</span></td>
+        <td style="font-family:'Unbounded',sans-serif;font-weight:800;color:${best?.passed?'var(--gr)':'var(--rd)'}">${best?.pct}%</td>
+        <td style="font-weight:700">${attempts}</td>
+        <td>${best?.passed ? `<span style="color:var(--gr);font-weight:700">✓ Сдан</span>` : `<span style="color:var(--rd);font-weight:700">✗ Не сдан</span>`}</td>
+        <td style="color:var(--tx3);font-size:12px">${best ? new Date(best.date).toLocaleDateString('ru') : '—'}</td>
+      </tr>`;
+    });
+  });
+  document.getElementById('examsBody').innerHTML = rows ||
+    `<tr><td colspan="6"><div class="empty-state">📝<p>Экзаменов пока нет</p></div></td></tr>`;
+}
+
+function deleteUser(id) {
+  if (!confirm('Удалить этого студента и все его данные?')) return;
+  localStorage.removeItem('el_user_' + id);
+  const ids = JSON.parse(localStorage.getItem('el_user_ids') || '[]').filter(i => i !== id);
+  localStorage.setItem('el_user_ids', JSON.stringify(ids));
+  renderAll();
+}
+</script>
+</body>
+</html>

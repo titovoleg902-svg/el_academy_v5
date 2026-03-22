@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>EL Influence Academy — Обучение Influence Маркетингу</title>
+  <link rel="stylesheet" href="style.css"/>
+  <style>
+    /* HERO */
+    .hero{position:relative;overflow:hidden;padding:0}
+    .hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(255,214,0,0.07) 0%,transparent 70%);pointer-events:none}
+    .hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.03) 1px,transparent 1px);background-size:60px 60px;pointer-events:none}
+    .hero-inner{max-width:1100px;margin:0 auto;padding:100px 36px 80px;display:grid;grid-template-columns:1fr 420px;gap:64px;align-items:center;position:relative;z-index:1}
+    .hero-tag{margin-bottom:22px}
+    .hero-h1{font-family:'Unbounded',sans-serif;font-size:clamp(34px,4.5vw,62px);font-weight:900;line-height:1.05;letter-spacing:-1.5px;margin-bottom:22px}
+    .hero-h1 em{font-style:normal;color:var(--y)}
+    .hero-p{font-size:17px;color:var(--tx2);line-height:1.7;margin-bottom:36px;max-width:480px}
+    .hero-btns{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:52px}
+    .hero-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding-top:40px;border-top:1px solid var(--bd)}
+    .hs{background:var(--s);border:1px solid var(--bd);border-radius:var(--r2);padding:16px}
+    .hs-n{font-family:'Unbounded',sans-serif;font-size:26px;font-weight:800;margin-bottom:3px}
+    .hs-l{font-size:12px;color:var(--tx3);font-weight:600}
+
+    /* GRADE CARDS */
+    .grades-wrap{display:flex;flex-direction:column;gap:14px}
+    .gc{background:var(--s);border:1px solid var(--bd);border-radius:var(--r3);padding:22px 24px;text-decoration:none;color:inherit;display:block;transition:all 0.25s;position:relative;overflow:hidden}
+    .gc::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,transparent,rgba(255,214,0,0.03));opacity:0;transition:opacity 0.3s}
+    .gc:hover{transform:translateX(6px);border-color:var(--bd2);box-shadow:var(--sh)}
+    .gc:hover::before{opacity:1}
+    .gc.feat{border-color:rgba(255,214,0,0.3);background:linear-gradient(135deg,rgba(255,214,0,0.06),var(--s))}
+    .gc-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+    .gc-title{font-family:'Unbounded',sans-serif;font-size:15px;font-weight:700}
+    .gc-desc{font-size:13px;color:var(--tx2);margin-bottom:12px;line-height:1.5}
+    .gc-arr{font-size:18px;color:var(--tx3);transition:all 0.2s}
+    .gc:hover .gc-arr{color:var(--y);transform:translateX(4px)}
+
+    /* FEATURES */
+    .feat-section{background:var(--bg2);border-top:1px solid var(--bd);border-bottom:1px solid var(--bd)}
+    .feat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+    .fc{background:var(--s);border:1px solid var(--bd);border-radius:var(--r3);padding:28px;transition:all 0.2s}
+    .fc:hover{border-color:var(--bd2);transform:translateY(-4px);box-shadow:var(--sh)}
+    .fc-icon{width:48px;height:48px;border-radius:var(--r2);display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:16px}
+    .fi-ai{background:rgba(255,107,53,0.15)}
+    .fi-test{background:rgba(46,204,113,0.12)}
+    .fi-n8n{background:rgba(255,214,0,0.12)}
+    .fi-grade{background:rgba(155,89,182,0.12)}
+    .fc-title{font-family:'Unbounded',sans-serif;font-size:15px;font-weight:700;margin-bottom:8px}
+    .fc-desc{font-size:13px;color:var(--tx2);line-height:1.6}
+
+    /* AI BANNER */
+    .ai-banner{background:linear-gradient(135deg,#1C1C2E,#252535);border:1px solid rgba(255,214,0,0.2);border-radius:var(--r4);padding:40px 48px;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-top:24px;box-shadow:0 0 60px rgba(255,214,0,0.08)}
+    .ai-banner h3{font-family:'Unbounded',sans-serif;font-size:22px;font-weight:800;margin-bottom:7px}
+    .ai-banner p{font-size:14px;color:var(--tx2);margin-bottom:0}
+    .ai-live{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--gr);margin-top:10px;font-weight:600}
+    .ai-live-dot{width:6px;height:6px;background:var(--gr);border-radius:50%;animation:pulse 2s infinite}
+
+    /* FOOTER */
+    footer{border-top:1px solid var(--bd);padding:32px 44px;background:var(--bg2);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px}
+    .fl{font-family:'Unbounded',sans-serif;font-weight:700;font-size:13px;display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--tx)}
+    .flinks{display:flex;gap:28px}
+    .flinks a{font-size:13px;color:var(--tx3);text-decoration:none;transition:color 0.2s;font-weight:500}
+    .flinks a:hover{color:var(--tx)}
+    .fcopy{font-size:12px;color:var(--tx3)}
+
+    @media(max-width:1000px){.hero-inner{grid-template-columns:1fr}.grades-wrap{display:none}.hero-stats{grid-template-columns:1fr 1fr}.feat-grid{grid-template-columns:1fr 1fr}}
+    @media(max-width:600px){.hero-stats{grid-template-columns:1fr 1fr}.feat-grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+
+<nav class="nav">
+  <a href="index.html" class="nav-logo">
+    <div class="nav-logo-mark">EL</div>
+    <div>EL Influence Academy<span class="nav-logo-sub">Influence Marketing Platform</span></div>
+  </a>
+  <div class="nav-links">
+    <a href="#grades" class="nav-link">Программа</a>
+    <a href="#features" class="nav-link">Возможности</a>
+    <a href="lessons.html" class="nav-link">Уроки</a>
+    <a href="ai-assistant.html" class="nav-link">AI</a>
+  </div>
+  <div class="nav-right" id="navRight">
+    <a href="login.html" class="btn-nav-login">Вход / Регистрация</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-inner">
+    <div class="anim-up">
+      <div class="hero-tag"><span class="tag"><span class="tag-dot"></span>Платформа обучения · 2026</span></div>
+      <h1 class="hero-h1">Стань экспертом<br>в <em>Influence</em><br>маркетинге</h1>
+      <p class="hero-p">Структурированная программа от Junior до Senior с AI-ассистентом, реальными кейсами и n8n автоматизацией</p>
+      <div class="hero-btns">
+        <a href="login.html" class="btn btn-accent btn-lg">Начать обучение →</a>
+        <a href="#grades" class="btn btn-outline btn-lg">Смотреть программу</a>
+      </div>
+      <div class="hero-stats">
+        <div class="hs"><div class="hs-n text-y">31</div><div class="hs-l">Урок</div></div>
+        <div class="hs"><div class="hs-n text-g">9</div><div class="hs-l">Тестов</div></div>
+        <div class="hs"><div class="hs-n text-o">3</div><div class="hs-l">Грейда</div></div>
+        <div class="hs"><div class="hs-n text-y">AI</div><div class="hs-l">Ассистент</div></div>
+      </div>
+    </div>
+    <div class="grades-wrap">
+      <a href="login.html" class="gc">
+        <div class="gc-top"><span class="badge badge-junior">Junior</span><span class="gc-arr">→</span></div>
+        <div class="gc-title">Основы</div>
+        <div class="gc-desc">Рынок, метрики ER/CPM/ROI, первые коллаборации, аналитика</div>
+        <div class="pbar"><div class="pbar-fill pbar-g" style="--w:35%"></div></div>
+      </a>
+      <a href="login.html" class="gc feat">
+        <div class="gc-top"><span class="badge badge-middle">Middle</span><span class="gc-arr">→</span></div>
+        <div class="gc-title">Стратегия</div>
+        <div class="gc-desc">Медиапланирование, мультиканальные кампании, n8n автоматизация</div>
+        <div class="pbar"><div class="pbar-fill pbar-y" style="--w:65%"></div></div>
+      </a>
+      <a href="login.html" class="gc">
+        <div class="gc-top"><span class="badge badge-senior">Senior</span><span class="gc-arr">→</span></div>
+        <div class="gc-title">Экспертиза</div>
+        <div class="gc-desc">Лидерство команды, P&L, масштабирование агентства</div>
+        <div class="pbar"><div class="pbar-fill pbar-o" style="--w:90%"></div></div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- GRADES -->
+<section id="grades" style="background:var(--bg2);padding:80px 0;border-top:1px solid var(--bd)">
+  <div class="page" style="padding-top:0;padding-bottom:0">
+    <div class="section-label">Система грейдирования</div>
+    <div class="section-title">Ваш путь роста</div>
+    <p class="section-sub">Три уровня — от базовых знаний до стратегического мышления и управления агентством</p>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:20px">
+      <a href="login.html" class="gc" style="border-radius:var(--r4)">
+        <div style="font-family:'Unbounded',sans-serif;font-size:52px;font-weight:900;color:var(--s3);position:absolute;top:16px;right:20px;line-height:1">01</div>
+        <div class="gc-top"><span class="badge badge-junior">Junior</span><span class="gc-arr">→</span></div>
+        <div class="gc-title" style="font-size:20px;margin-bottom:10px">Основы</div>
+        <div class="gc-desc">Рынок инфлюенсеров, базовые метрики, первые кампании</div>
+        <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:16px">
+          <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--tx2)"><span style="color:var(--gr)">✓</span>Типы инфлюенсеров</div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--tx2)"><span style="color:var(--gr)">✓</span>Анализ аудитории</div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--tx2)"><span style="color:var(--gr)">✓</span>Первые коллаборации</div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--tx2)"><span style="color:var(--gr)">✓</span>Метрики ER, CPM, ROI</div>
+        </div>
+        <div class="pbar"><div class="pbar-fill pbar-g" style="--w:0%"></div></div>
+      </a>
+      <a href="login.html" class="gc feat" style="border-radius:var(--r4)">
+        <div style="font-family:'Unbounded',sans-serif;font-size:52px;font-weight:900;color:rgba(255,214,0,0.08);position:absolute;top:16px;right:20px;line-height:1">02</div>
+        <div class="gc-top"><span class="badge badge-middle">Middle</span><span class="gc-arr">→</span></div>
+        <div class="gc-title" style="font-size:20px;margin-bottom:10px">Стратегия</div>
+        <div class="gc-desc">Долгосрочные партнёрства, медиапланирование, n8n</div>
+        <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:16px">
+          <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--tx2)"><span style="color:var(--y)">✓</span>Медиапланирование</div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--tx2)"><span style="color:var(--y)">✓</span>Мультиканальные кампании</div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--tx2)"><span style="color:var(--y)">✓</span>Контракты и юридика</div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--tx2)"><span style="color:var(--y)">✓</span>n8n автоматизация</div>
+        </div>
+        <div class="pbar"><div class="pbar-fill pbar-y" style="--w:0%"></div></div>
+      </a>
+      <a href="login.html" class="gc" style="border-radius:var(--r4)">
+        <div style="font-family:'Unbounded',sans-serif;font-size:52px;font-weight:900;color:var(--s3);position:absolute;top:16px;right:20px;line-height:1">03</div>
+        <div class="gc-top"><span class="badge badge-senior">Senior</span><span class="gc-arr">→</span></div>
+        <div class="gc-title" style="font-size:20px;margin-bottom:10px">Экспертиза</div>
+        <div class="gc-desc">Управление агентством, масштабные стратегии, лидерство</div>
+        <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:16px">
+          <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--tx2)"><span style="color:var(--ora)">✓</span>Brand building</div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--tx2)"><span style="color:var(--ora)">✓</span>Управление командой</div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--tx2)"><span style="color:var(--ora)">✓</span>P&amp;L и бюджеты</div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--tx2)"><span style="color:var(--ora)">✓</span>Масштабирование</div>
+        </div>
+        <div class="pbar"><div class="pbar-fill pbar-o" style="--w:0%"></div></div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features" class="feat-section">
+  <div class="page" style="padding-top:80px;padding-bottom:80px">
+    <div class="section-label">Возможности платформы</div>
+    <div class="section-title">Всё для роста в одном месте</div>
+    <p class="section-sub">Учись, тестируйся и получай обратную связь от AI в реальном времени</p>
+    <div class="feat-grid">
+      <div class="fc"><div class="fc-icon fi-ai">🤖</div><div class="fc-title">AI ассистент</div><p class="fc-desc">Персональный помощник на базе Claude. Разбирает кейсы, отвечает на вопросы 24/7.</p></div>
+      <div class="fc"><div class="fc-icon fi-test">✅</div><div class="fc-title">Тестирование</div><p class="fc-desc">9 тестов по всем модулям с разбором ошибок и отслеживанием прогресса.</p></div>
+      <div class="fc"><div class="fc-icon fi-n8n">⚡</div><div class="fc-title">n8n автоматизация</div><p class="fc-desc">3 урока по автоматизации: отчёты, уведомления, CRM-интеграции.</p></div>
+      <div class="fc"><div class="fc-icon fi-grade">🏆</div><div class="fc-title">Грейдирование</div><p class="fc-desc">Трекинг прогресса по всем 31 уроку и 9 модулям с сертификацией.</p></div>
+    </div>
+    <div class="ai-banner">
+      <div>
+        <h3>AI ассистент готов помочь <span style="color:var(--y)">прямо сейчас</span></h3>
+        <p>Задавай вопросы по материалам, разбирай кейсы, получай ответы в реальном времени</p>
+        <div class="ai-live"><span class="ai-live-dot"></span>Онлайн · Демо-режим</div>
+      </div>
+      <a href="ai-assistant.html" class="btn btn-accent">Открыть AI ассистент →</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <a href="index.html" class="fl">
+    <div class="nav-logo-mark" style="width:30px;height:30px;font-size:11px">EL</div>
+    EL Influence Academy
+  </a>
+  <div class="flinks">
+    <a href="#grades">Программа</a>
+    <a href="lessons.html">Уроки</a>
+    <a href="test.html">Тесты</a>
+    <a href="ai-assistant.html">AI</a>
+  </div>
+  <div class="fcopy">© 2026 EL Influence Academy</div>
+</footer>
+
+<script src="data.js"></script>
+<script>
+const u = EL.getCurrentUser();
+if (u) {
+  document.getElementById('navRight').innerHTML = `
+    <a href="dashboard.html" class="nav-user">
+      <div class="nav-avatar">${u.avatar}</div>
+      <div><div class="nav-username">${u.name.split(' ')[0]}</div><div class="nav-role">${u.role==='admin'?'Администратор':'Студент'}</div></div>
+    </a>`;
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Личный кабинет — EL Influence Academy</title>
+  <link rel="stylesheet" href="style.css"/>
+  <style>
+    .hero-strip{background:linear-gradient(135deg,#1a1a2e,#16213e);border:1px solid var(--bd);border-radius:var(--r4);padding:32px 36px;margin-bottom:24px;display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+    .ua{width:68px;height:68px;border-radius:var(--r3);background:var(--y);display:flex;align-items:center;justify-content:center;font-family:'Unbounded',sans-serif;font-size:22px;font-weight:900;color:#000;flex-shrink:0}
+    .ui h2{font-family:'Unbounded',sans-serif;font-size:22px;font-weight:800;margin-bottom:4px}
+    .ui p{font-size:13px;color:var(--tx3);font-weight:500}
+    .ui-tag{display:inline-flex;align-items:center;gap:6px;background:rgba(255,214,0,0.12);border:1px solid rgba(255,214,0,0.2);border-radius:100px;padding:4px 12px;font-size:11px;color:var(--y);font-weight:700;margin-top:8px}
+    .ui-tag-dot{width:5px;height:5px;background:var(--gr);border-radius:50%}
+    .hero-nums{display:flex;gap:20px;margin-left:auto;flex-wrap:wrap}
+    .hn{text-align:center}
+    .hn-n{font-family:'Unbounded',sans-serif;font-size:28px;font-weight:900}
+    .hn-l{font-size:11px;color:var(--tx3);font-weight:600;margin-top:2px}
+
+    .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+    .sc{background:var(--s);border:1px solid var(--bd);border-radius:var(--r3);padding:20px}
+    .sc-n{font-family:'Unbounded',sans-serif;font-size:30px;font-weight:900;margin-bottom:4px}
+    .sc-l{font-size:12px;color:var(--tx3);font-weight:600}
+
+    .next-card{background:linear-gradient(135deg,rgba(255,214,0,0.08),var(--s));border:1px solid rgba(255,214,0,0.2);border-radius:var(--r4);padding:24px 28px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+    .nc-ic{width:50px;height:50px;background:var(--y);border-radius:var(--r2);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+    .nc-info strong{font-size:16px;font-weight:700;display:block;margin-bottom:3px}
+    .nc-info span{font-size:13px;color:var(--tx2)}
+
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+    .gp-row{margin-bottom:20px}
+    .gp-row:last-child{margin-bottom:0}
+    .gp-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
+    .gp-left{display:flex;align-items:center;gap:10px}
+    .gp-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+    .gp-name{font-size:14px;font-weight:700}
+    .gp-st{font-size:11px;padding:2px 9px;border-radius:100px;font-weight:700}
+    .gst-a{background:rgba(46,204,113,0.15);color:var(--gr)}
+    .gst-l{background:var(--s3);color:var(--tx3)}
+    .gp-pct{font-size:14px;font-weight:700}
+    .gp-meta{font-size:12px;color:var(--tx3);margin-top:6px;font-weight:500}
+
+    /* EXAM CARDS */
+    .exam-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+    .exam-card{background:var(--s);border:1px solid var(--bd);border-radius:var(--r3);padding:20px;text-decoration:none;color:inherit;transition:all 0.22s;display:block}
+    .exam-card:hover:not(.ec-locked){border-color:var(--bd2);transform:translateY(-2px)}
+    .ec-locked{opacity:0.45;cursor:not-allowed;pointer-events:none}
+    .ec-emoji{font-size:28px;margin-bottom:10px}
+    .ec-title{font-family:'Unbounded',sans-serif;font-size:14px;font-weight:700;margin-bottom:5px}
+    .ec-desc{font-size:12px;color:var(--tx3);font-weight:500;margin-bottom:12px;line-height:1.4}
+    .ec-status{font-size:12px;font-weight:700}
+    .ecs-pass{color:var(--gr)}
+    .ecs-fail{color:var(--rd)}
+    .ecs-open{color:var(--y)}
+    .ecs-locked{color:var(--tx3)}
+    .ec-cert{display:flex;align-items:center;gap:6px;background:rgba(255,214,0,0.1);border:1px solid rgba(255,214,0,0.2);border-radius:100px;padding:5px 12px;font-size:11px;color:var(--y);font-weight:700;margin-top:8px;width:fit-content}
+
+    /* CERT CARDS */
+    .cert-cards{display:flex;flex-direction:column;gap:10px}
+    .cert-item{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(135deg,rgba(255,214,0,0.06),var(--s));border:1px solid rgba(255,214,0,0.15);border-radius:var(--r2);padding:14px 18px}
+    .cert-left{display:flex;align-items:center;gap:12px}
+    .cert-ico{width:40px;height:40px;background:rgba(255,214,0,0.12);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+    .cert-info strong{font-size:14px;font-weight:700;display:block;margin-bottom:2px}
+    .cert-info span{font-size:11px;color:var(--tx3)}
+    .cert-view{background:rgba(255,214,0,0.1);color:var(--y);border:1px solid rgba(255,214,0,0.2);padding:7px 16px;border-radius:100px;font-size:12px;font-weight:700;cursor:pointer;text-decoration:none;font-family:'Manrope',sans-serif;transition:all 0.2s;display:inline-block}
+    .cert-view:hover{background:rgba(255,214,0,0.2)}
+
+    .act-item{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--bd)}
+    .act-item:last-child{border-bottom:none}
+    .act-ic{width:34px;height:34px;border-radius:var(--r1);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+    .act-info{flex:1}
+    .act-title{font-size:13px;font-weight:600}
+    .act-sub{font-size:11px;color:var(--tx3)}
+    .act-time{font-size:11px;color:var(--tx3);font-weight:500}
+
+    .streak-days{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+    .sd{width:32px;height:32px;border-radius:var(--r1);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;border:1px solid var(--bd);color:var(--tx3);background:var(--s2)}
+    .sd-done{background:rgba(46,204,113,0.12);border-color:rgba(46,204,113,0.25);color:var(--gr)}
+    .sd-today{background:rgba(255,214,0,0.12);border-color:rgba(255,214,0,0.25);color:var(--y)}
+
+    .ach-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:10px}
+    .ach{text-align:center}
+    .ach-ic{width:50px;height:50px;border-radius:var(--r2);display:flex;align-items:center;justify-content:center;font-size:20px;margin:0 auto 5px}
+    .ach-on{background:var(--s2);border:1px solid var(--bd2)}
+    .ach-off{background:var(--s2);border:1px solid var(--bd);opacity:0.3;filter:grayscale(1)}
+    .ach-nm{font-size:9px;color:var(--tx3);line-height:1.3;font-weight:700}
+
+    .tr{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--bd)}
+    .tr:last-child{border-bottom:none}
+    .tsc{width:38px;height:38px;border-radius:var(--r1);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0}
+    .tp{background:rgba(46,204,113,0.12);color:var(--gr)}
+    .tf{background:rgba(231,76,60,0.12);color:var(--rd)}
+    .ti strong{font-size:13px;font-weight:600;display:block}
+    .ti span{font-size:11px;color:var(--tx3)}
+    .tbp{padding:2px 10px;border-radius:100px;font-size:11px;font-weight:700}
+    .tbp-p{background:rgba(46,204,113,0.12);color:var(--gr)}
+    .tbp-f{background:rgba(231,76,60,0.12);color:var(--rd)}
+
+    .ns-item{display:flex;align-items:center;gap:13px;background:var(--s2);border:1px solid var(--bd);border-radius:var(--r2);padding:13px 16px;cursor:pointer;text-decoration:none;color:inherit;transition:all 0.2s;margin-bottom:10px}
+    .ns-item:hover{background:var(--s3);border-color:var(--bd2);transform:translateX(4px)}
+    .ns-num{width:30px;height:30px;border-radius:var(--r1);display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+    .ns-t{font-size:13px;font-weight:700;margin-bottom:2px}
+    .ns-s{font-size:11px;color:var(--tx3)}
+    .ns-arr{font-size:16px;color:var(--tx3);transition:all 0.2s;margin-left:auto}
+    .ns-item:hover .ns-arr{color:var(--y);transform:translateX(4px)}
+
+    @media(max-width:900px){.grid4,.grid2,.exam-cards{grid-template-columns:1fr}.hero-nums{margin-left:0}}
+  </style>
+</head>
+<body>
+<nav class="nav">
+  <a href="index.html" class="nav-logo">
+    <div class="nav-logo-mark">EL</div>
+    <div>EL Influence Academy<span class="nav-logo-sub">Influence Marketing Platform</span></div>
+  </a>
+  <div class="nav-links">
+    <a href="dashboard.html" class="nav-link active">Кабинет</a>
+    <a href="lessons.html" class="nav-link">Уроки</a>
+    <a href="test.html" class="nav-link">Тесты</a>
+    <a href="exam.html" class="nav-link">Экзамен</a>
+    <a href="ai-assistant.html" class="nav-link">AI</a>
+  </div>
+  <div class="nav-right">
+    <div class="nav-user" id="navUser">
+      <div class="nav-avatar" id="navAv">?</div>
+      <div><div class="nav-username" id="navNm"></div><div class="nav-role" id="navRl"></div></div>
+    </div>
+    <button class="btn btn-ghost btn-sm" onclick="EL.logout()">Выйти</button>
+  </div>
+</nav>
+
+<div class="page">
+
+  <div class="hero-strip anim-up">
+    <div class="ua" id="heroAv">?</div>
+    <div class="ui">
+      <h2 id="heroName"></h2>
+      <p id="heroEmail"></p>
+      <div class="ui-tag"><span class="ui-tag-dot"></span><span id="heroGrade">Junior · В обучении</span></div>
+    </div>
+    <div class="hero-nums" id="heroNums"></div>
+  </div>
+
+  <div class="next-card" id="nextCard"></div>
+  <div class="grid4" id="statsGrid"></div>
+
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-label">Прогресс по грейдам</div>
+    <div id="gradeProg"></div>
+  </div>
+
+  <!-- EXAMS & CERTS -->
+  <div class="grid2" style="margin-bottom:16px">
+    <div class="card">
+      <div class="card-label">Финальные экзамены</div>
+      <div class="exam-cards" id="examCards"></div>
+    </div>
+    <div class="card">
+      <div class="card-label">Мои сертификаты</div>
+      <div class="cert-cards" id="certCards"></div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card"><div class="card-label">История тестов</div><div id="testHist"></div></div>
+    <div class="card"><div class="card-label">Следующие шаги</div><div id="nextSteps"></div></div>
+  </div>
+
+  <div class="grid2">
+    <div class="card"><div class="card-label">Серия обучения 🔥</div><div id="streakBlock"></div></div>
+    <div class="card"><div class="card-label">Достижения</div><div class="ach-grid" id="achGrid"></div></div>
+  </div>
+
+  <div class="card" style="margin-top:4px">
+    <div class="card-label">Последняя активность</div>
+    <div id="actList"></div>
+  </div>
+
+</div>
+
+<script src="data.js"></script>
+<script>
+if(!EL.requireAuth())throw'';
+const user=EL.getCurrentUser();
+document.getElementById('navAv').textContent=user.avatar;
+document.getElementById('navNm').textContent=user.name;
+document.getElementById('navRl').textContent='Студент';
+document.getElementById('heroAv').textContent=user.avatar;
+document.getElementById('heroName').textContent=user.name;
+document.getElementById('heroEmail').textContent=user.email;
+
+const gp={junior:EL.getGradeProgress(user.id,'junior'),middle:EL.getGradeProgress(user.id,'middle'),senior:EL.getGradeProgress(user.id,'senior')};
+const overall=EL.getOverallProgress(user.id);
+const done=EL.getCompletedCount(user.id);
+const tests=user.testResults||[];
+const avg=tests.length?Math.round(tests.reduce((s,t)=>s+t.pct,0)/tests.length):0;
+const streak=user.streak||0;
+const certs=(user.certificates||[]).length;
+const mins=user.totalMinutes||0;
+const GL={junior:'Junior',middle:'Middle',senior:'Senior'};
+
+document.getElementById('heroGrade').textContent=gp.senior>0?'Senior · В обучении':gp.middle>0?'Middle · В обучении':'Junior · В обучении';
+document.getElementById('heroNums').innerHTML=`
+  <div class="hn"><div class="hn-n" style="color:var(--y)">${done}</div><div class="hn-l">уроков</div></div>
+  <div class="hn"><div class="hn-n" style="color:var(--gr)">${avg||'—'}%</div><div class="hn-l">ср. балл</div></div>
+  <div class="hn"><div class="hn-n" style="color:var(--ora)">${certs}🏆</div><div class="hn-l">сертификатов</div></div>
+  <div class="hn"><div class="hn-n">${streak}🔥</div><div class="hn-l">дней</div></div>`;
+
+const next=CURRICULUM_FLAT.find(l=>!(user.progress||{})[l.id]);
+document.getElementById('nextCard').innerHTML=next
+  ?`<div style="display:flex;align-items:center;gap:14px;flex:1">
+      <div class="nc-ic">📖</div>
+      <div class="nc-info"><strong>${next.title}</strong><span>${GL[next.grade]} · ${next.moduleTitle} · ${next.duration} мин</span></div>
+    </div>
+    <a href="lessons.html?lesson=${next.id}" class="btn btn-accent">Продолжить →</a>`
+  :`<div class="nc-ic">🏆</div><div class="nc-info"><strong>Все уроки пройдены!</strong><span>Сдай финальные экзамены и получи сертификаты</span></div>
+   <a href="exam.html" class="btn btn-accent">К экзаменам →</a>`;
+
+document.getElementById('statsGrid').innerHTML=`
+  <div class="sc"><div class="sc-n" style="color:var(--y)">${overall}%</div><div class="sc-l">Общий прогресс</div><div class="pbar" style="margin-top:8px"><div class="pbar-fill pbar-grad" style="--w:${overall}%"></div></div></div>
+  <div class="sc"><div class="sc-n" style="color:var(--gr)">${tests.filter(t=>t.passed).length}/${tests.length}</div><div class="sc-l">Тестов пройдено</div></div>
+  <div class="sc"><div class="sc-n">${mins} мин</div><div class="sc-l">Времени в курсе</div></div>
+  <div class="sc"><div class="sc-n" style="color:var(--y)">${certs}/3 🏆</div><div class="sc-l">Сертификатов</div></div>`;
+
+const gcols={junior:'var(--gr)',middle:'var(--y)',senior:'var(--ora)'};
+document.getElementById('gradeProg').innerHTML=['junior','middle','senior'].map(g=>{
+  const p=gp[g];const tot=[11,10,10][['junior','middle','senior'].indexOf(g)];
+  const d=Math.round(tot*p/100);
+  const locked=(g==='middle'&&gp.junior<100)||(g==='senior'&&gp.middle<100);
+  return `<div class="gp-row">
+    <div class="gp-top">
+      <div class="gp-left"><div class="gp-dot" style="background:${gcols[g]}"></div><div class="gp-name">${GL[g]}</div><span class="gp-st ${locked?'gst-l':'gst-a'}">${locked?'🔒 Заблокировано':p===100?'✅ Завершён':'В процессе'}</span></div>
+      <div class="gp-pct" style="color:${gcols[g]}">${p}%</div>
+    </div>
+    <div class="pbar"><div class="pbar-fill" style="--w:${p}%;background:${gcols[g]}"></div></div>
+    <div class="gp-meta">${d} из ${tot} уроков</div>
+  </div>`;
+}).join('');
+
+// EXAM CARDS
+const examMeta={junior:{emoji:'🎯',title:'Junior Exam',desc:'30 вопросов · 25 мин'},middle:{emoji:'⚡',title:'Middle Exam',desc:'30 вопросов · 25 мин'},senior:{emoji:'👑',title:'Senior Exam',desc:'30 вопросов · 25 мин'}};
+document.getElementById('examCards').innerHTML=['junior','middle','senior'].map(g=>{
+  const unlocked=EL.isExamUnlocked(user.id,g);
+  const best=EL.getBestExamScore(user.id,g);
+  const hasCert=EL.hasCert(user.id,g);
+  const prevG=g==='middle'?'junior':g==='senior'?'middle':null;
+  const prevDone=!prevG||EL.isExamUnlocked(user.id,prevG);
+  const locked=!unlocked||!prevDone;
+  const m=examMeta[g];
+  let statusHtml='';
+  if(hasCert) statusHtml=`<div class="ec-cert">🏆 Сертификат</div>`;
+  else if(best) statusHtml=`<div class="ec-status ${best.passed?'ecs-pass':'ecs-fail'}">${best.passed?'✓ Сдан':'✗ '+best.pct+'%'}</div>`;
+  else if(locked) statusHtml=`<div class="ec-status ecs-locked">🔒 Заблокирован</div>`;
+  else statusHtml=`<div class="ec-status ecs-open">→ Доступен</div>`;
+  return `<a href="${locked?'#':'exam.html?grade='+g}" class="exam-card${locked?' ec-locked':''}">
+    <div class="ec-emoji">${m.emoji}</div>
+    <div class="ec-title">${m.title}</div>
+    <div class="ec-desc">${m.desc}</div>
+    ${statusHtml}
+  </a>`;
+}).join('');
+
+// CERT CARDS
+const certList=user.certificates||[];
+const certMeta={junior:'Influence Specialist',middle:'Influence Strategist',senior:'Influence Expert'};
+document.getElementById('certCards').innerHTML=certList.length
+  ?certList.map(c=>`<div class="cert-item">
+    <div class="cert-left">
+      <div class="cert-ico">🏆</div>
+      <div class="cert-info">
+        <strong>${certMeta[c.grade]}</strong>
+        <span>${GL[c.grade]} · ${c.score}% · ${c.certId}</span>
+      </div>
+    </div>
+    <a href="certificate.html?uid=${user.id}&grade=${c.grade}" target="_blank" class="cert-view">Открыть →</a>
+  </div>`).join('')
+  :`<div style="text-align:center;padding:28px 20px;color:var(--tx3)">
+      <div style="font-size:36px;margin-bottom:10px">🏆</div>
+      <div style="font-size:13px;font-weight:600">Сертификаты появятся после сдачи финальных экзаменов</div>
+      <a href="exam.html" style="color:var(--y);font-size:12px;font-weight:700;display:inline-block;margin-top:10px">Пройти экзамен →</a>
+    </div>`;
+
+document.getElementById('testHist').innerHTML=tests.length
+  ?tests.slice(-5).reverse().map(t=>{
+      const mod=Object.values(CURRICULUM).flatMap(g=>g.modules).find(m=>m.id===t.moduleId);
+      return `<div class="tr">
+        <div style="display:flex;align-items:center;gap:10px"><div class="tsc ${t.passed?'tp':'tf'}">${t.pct}%</div><div class="ti"><strong>${mod?.title||t.moduleId}</strong><span>${new Date(t.date).toLocaleDateString('ru')}</span></div></div>
+        <span class="tbp ${t.passed?'tbp-p':'tbp-f'}">${t.passed?'Пройден':'Не пройден'}</span>
+      </div>`;
+    }).join('')
+  :'<div style="color:var(--tx3);font-size:13px;padding:12px 0">Тестов пока нет. <a href="test.html" style="color:var(--y)">Пройти →</a></div>';
+
+const nsItems=[
+  next?{href:`lessons.html?lesson=${next.id}`,ico:'📖',bg:'rgba(46,204,113,0.12)',t:next.title,s:`${GL[next.grade]} · ${next.duration} мин`}:null,
+  {href:'exam.html',ico:'🎓',bg:'rgba(255,214,0,0.12)',t:'Финальный экзамен',s:'Получи сертификат'},
+  {href:'test.html',ico:'📝',bg:'rgba(255,107,53,0.12)',t:'Тест модуля',s:'Проверь знания'},
+  {href:'ai-assistant.html',ico:'🤖',bg:'rgba(79,142,247,0.12)',t:'Спросить AI',s:'Задай вопрос'},
+].filter(Boolean);
+document.getElementById('nextSteps').innerHTML=nsItems.slice(0,3).map(i=>`
+  <a href="${i.href}" class="ns-item">
+    <div class="ns-num" style="background:${i.bg}">${i.ico}</div>
+    <div><div class="ns-t">${i.t}</div><div class="ns-s">${i.s}</div></div>
+    <div class="ns-arr">→</div>
+  </a>`).join('');
+
+const days7=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+const todayIdx=(new Date().getDay()||7)-1;
+document.getElementById('streakBlock').innerHTML=`
+  <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:12px">
+    <span style="font-family:'Unbounded',sans-serif;font-size:40px;font-weight:900;color:var(--y)">${streak}</span>
+    <span style="font-size:13px;color:var(--tx3);font-weight:600">дней подряд 🔥</span>
+  </div>
+  <div class="streak-days">${days7.map((d,i)=>`<div class="sd ${i<todayIdx?'sd-done':i===todayIdx?'sd-today':''}">${d}</div>`).join('')}</div>
+  <p style="font-size:12px;color:var(--tx3);margin-top:12px;line-height:1.5;font-weight:500">Учись каждый день, чтобы не прерывать серию.</p>`;
+
+const achs=[
+  {ico:'🚀',name:'Первый урок',on:done>=1},{ico:'✅',name:'Первый тест',on:tests.length>=1},
+  {ico:'🤖',name:'AI диалог',on:true},{ico:'🔥',name:'3 дня подряд',on:streak>=3},
+  {ico:'⭐',name:'100% за тест',on:tests.some(t=>t.pct===100)},{ico:'📚',name:'Модуль 1',on:gp.junior>=33},
+  {ico:'🏅',name:'Junior готов',on:gp.junior>=100},{ico:'⚡',name:'7 дней',on:streak>=7},
+  {ico:'🎓',name:'Junior экзамен',on:EL.hasCert(user.id,'junior')},
+  {ico:'👑',name:'Senior серт.',on:EL.hasCert(user.id,'senior')},
+];
+document.getElementById('achGrid').innerHTML=achs.map(a=>`
+  <div class="ach"><div class="ach-ic ${a.on?'ach-on':'ach-off'}">${a.ico}</div><div class="ach-nm">${a.name}</div></div>`).join('');
+
+const activities=[];
+Object.entries(user.progress||{}).forEach(([lid,p])=>{const l=EL.getLessonMeta(lid);if(l)activities.push({ico:'📖',bg:'rgba(46,204,113,0.12)',title:l.title,sub:GL[l.grade],time:p.completedAt});});
+(user.testResults||[]).forEach(t=>{const mod=Object.values(CURRICULUM).flatMap(g=>g.modules).find(m=>m.id===t.moduleId);activities.push({ico:'📝',bg:'rgba(255,214,0,0.12)',title:`Тест: ${mod?.title||t.moduleId}`,sub:`${t.pct}% · ${t.passed?'Пройден':'Не пройден'}`,time:t.date});});
+(user.examResults||[]).forEach(e=>{activities.push({ico:'🎓',bg:'rgba(255,107,53,0.12)',title:`Экзамен: ${GL[e.grade]}`,sub:`${e.pct}% · ${e.passed?'Сдан':'Не сдан'}`,time:e.date});});
+activities.sort((a,b)=>b.time-a.time);
+document.getElementById('actList').innerHTML=activities.length
+  ?activities.slice(0,6).map(a=>`<div class="act-item"><div class="act-ic" style="background:${a.bg}">${a.ico}</div><div class="act-info"><div class="act-title">${a.title}</div><div class="act-sub">${a.sub}</div></div><div class="act-time">${new Date(a.time).toLocaleDateString('ru')}</div></div>`).join('')
+  :'<div style="color:var(--tx3);font-size:13px;padding:12px 0">Активности пока нет. <a href="lessons.html" style="color:var(--y)">Начать обучение →</a></div>';
+</script>
+</body>
+</html>

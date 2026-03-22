@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>AI Ассистент — EL Influence Academy</title>
+  <link rel="stylesheet" href="style.css"/>
+  <style>
+    body{height:100vh;display:flex;flex-direction:column;overflow:hidden}
+    .cl{display:flex;flex:1;overflow:hidden}
+    .csb{width:260px;background:var(--bg2);border-right:1px solid var(--bd);display:flex;flex-direction:column;flex-shrink:0}
+    .csb-h{padding:16px 18px;border-bottom:1px solid var(--bd)}
+    .csb-h h4{font-family:'Unbounded',sans-serif;font-size:13px;font-weight:700;margin-bottom:2px}
+    .csb-h p{font-size:11px;color:var(--tx3);font-weight:500}
+    .nb{display:flex;align-items:center;justify-content:center;gap:8px;margin:12px;padding:10px;background:rgba(255,214,0,0.1);border:1px solid rgba(255,214,0,0.2);border-radius:var(--r2);cursor:pointer;font-size:13px;font-weight:700;color:var(--y);transition:all 0.2s;font-family:'Manrope',sans-serif}
+    .nb:hover{background:var(--y);color:#000}
+    .sq-scroll{padding:8px;overflow-y:auto;flex:1}
+    .sq-lbl{font-size:10px;letter-spacing:1.5px;color:var(--tx3);text-transform:uppercase;font-weight:700;margin-bottom:8px;padding:4px 6px}
+    .sq{padding:9px 10px;border-radius:var(--r2);font-size:12px;color:var(--tx2);cursor:pointer;transition:all 0.15s;margin-bottom:4px;line-height:1.4;border:1px solid transparent;font-weight:500}
+    .sq:hover{background:var(--s2);border-color:var(--bd)}
+    .sq-tag{display:inline-block;padding:2px 8px;border-radius:100px;font-size:10px;font-weight:700;margin-bottom:3px}
+    .t-b{background:rgba(46,204,113,0.15);color:var(--gr)}
+    .t-s{background:rgba(255,214,0,0.12);color:var(--y)}
+    .t-c{background:rgba(255,107,53,0.12);color:var(--ora)}
+    .ctx-sec{padding:10px;border-top:1px solid var(--bd)}
+    .ctx-lbl{font-size:10px;letter-spacing:1px;color:var(--tx3);text-transform:uppercase;font-weight:700;margin-bottom:7px}
+    .ctx-sel{width:100%;background:var(--s2);border:1px solid var(--bd);color:var(--tx);padding:8px 10px;border-radius:var(--r2);font-size:12px;font-family:'Manrope',sans-serif;outline:none;cursor:pointer}
+    .cm{flex:1;display:flex;flex-direction:column;overflow:hidden;background:var(--bg)}
+    .msgs{flex:1;overflow-y:auto;padding:24px 28px;display:flex;flex-direction:column;gap:18px}
+    .msgs::-webkit-scrollbar{width:4px}
+    .msgs::-webkit-scrollbar-thumb{background:var(--s3);border-radius:2px}
+    .welcome{text-align:center;padding:40px 20px;max-width:480px;margin:auto}
+    .wl-icon{width:70px;height:70px;background:var(--y);border-radius:var(--r3);display:flex;align-items:center;justify-content:center;font-size:32px;margin:0 auto 20px;box-shadow:0 8px 32px rgba(255,214,0,0.25)}
+    .welcome h2{font-family:'Unbounded',sans-serif;font-size:20px;font-weight:800;margin-bottom:8px;letter-spacing:-0.3px}
+    .welcome p{font-size:14px;color:var(--tx2);line-height:1.65}
+    .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:20px}
+    .chip{background:var(--s);border:1px solid var(--bd);padding:7px 14px;border-radius:100px;font-size:12px;color:var(--tx2);cursor:pointer;transition:all 0.2s;font-weight:600}
+    .chip:hover{border-color:var(--y);color:var(--y);background:rgba(255,214,0,0.06)}
+    .msg{display:flex;gap:12px;animation:fadeUp 0.25s ease}
+    .msg.user{flex-direction:row-reverse}
+    .m-av{width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+    .av-ai{background:var(--y);color:#000;font-size:16px}
+    .av-user{background:var(--s3);font-size:12px;font-weight:700;color:var(--tx2)}
+    .m-bbl{max-width:75%}
+    .msg.user .m-bbl{display:flex;flex-direction:column;align-items:flex-end}
+    .bbl{padding:12px 16px;border-radius:var(--r2);font-size:14px;line-height:1.65}
+    .bbl-ai{background:var(--s);border:1px solid var(--bd);border-top-left-radius:4px}
+    .bbl-user{background:var(--y);color:#000;border-top-right-radius:4px;font-weight:600}
+    .bbl p{margin-bottom:8px}
+    .bbl p:last-child{margin-bottom:0}
+    .bbl strong{font-weight:700}
+    .bbl ul{padding-left:18px;margin:6px 0}
+    .bbl li{margin-bottom:4px}
+    .m-time{font-size:11px;color:var(--tx3);margin-top:4px;padding:0 4px;font-weight:600}
+    .typing{display:flex;gap:4px;align-items:center;padding:14px 16px}
+    .t-dot{width:6px;height:6px;background:var(--tx3);border-radius:50%;animation:blink 1.2s infinite}
+    .t-dot:nth-child(2){animation-delay:0.2s}
+    .t-dot:nth-child(3){animation-delay:0.4s}
+    .demo-bar{background:rgba(255,214,0,0.07);border-top:1px solid rgba(255,214,0,0.15);padding:8px 28px;display:flex;align-items:center;gap:10px;font-size:12px;color:var(--y);flex-shrink:0;font-weight:600}
+    .demo-badge{background:var(--y);color:#000;padding:2px 10px;border-radius:100px;font-size:11px;font-weight:800;white-space:nowrap}
+    .input-area{border-top:1px solid var(--bd);padding:14px 20px 18px;background:var(--bg2);flex-shrink:0}
+    .input-box{background:var(--s);border:1.5px solid var(--bd);border-radius:var(--r4);padding:12px 14px;display:flex;align-items:flex-end;gap:10px;transition:all 0.2s}
+    .input-box:focus-within{border-color:var(--y);box-shadow:0 0 0 3px rgba(255,214,0,0.1)}
+    .msg-input{flex:1;background:transparent;border:none;outline:none;color:var(--tx);font-size:14px;font-family:'Manrope',sans-serif;resize:none;max-height:120px;line-height:1.5;font-weight:500}
+    .msg-input::placeholder{color:var(--mu)}
+    .send-btn{width:36px;height:36px;background:var(--y);border:none;border-radius:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all 0.2s}
+    .send-btn:hover:not(:disabled){background:var(--y2);transform:scale(1.05)}
+    .send-btn:disabled{opacity:0.35;cursor:not-allowed}
+    .s-icon{width:16px;height:16px;fill:none;stroke:#000;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+    .input-hint{font-size:11px;color:var(--tx3);text-align:center;margin-top:7px;font-weight:600}
+    @media(max-width:768px){.csb{display:none}.msgs{padding:16px}.input-area{padding:10px 14px 14px}}
+  </style>
+</head>
+<body>
+<nav class="nav">
+  <a href="index.html" class="nav-logo">
+    <div class="nav-logo-mark">EL</div>
+    <div>EL Influence Academy<span class="nav-logo-sub">Influence Marketing Platform</span></div>
+  </a>
+  <div class="nav-links">
+    <a href="dashboard.html" class="nav-link">Кабинет</a>
+    <a href="lessons.html" class="nav-link">Уроки</a>
+    <a href="test.html" class="nav-link">Тесты</a>
+    <a href="exam.html" class="nav-link">Экзамен</a>
+    <a href="ai-assistant.html" class="nav-link active">AI</a>
+  </div>
+  <div class="nav-right">
+    <div class="nav-user"><div class="nav-avatar" id="navAv">🤖</div><div><div class="nav-username">AI Ассистент</div><div class="nav-role">Демо-режим</div></div></div>
+    <a href="lessons.html" class="btn btn-ghost btn-sm">← Уроки</a>
+  </div>
+</nav>
+<div class="cl">
+  <aside class="csb">
+    <div class="csb-h"><h4>AI Ассистент</h4><p>Эксперт по Influence маркетингу</p></div>
+    <button class="nb" onclick="newChat()">＋ Новый диалог</button>
+    <div class="sq-scroll">
+      <div class="sq-lbl">Вопросы по теме</div>
+      <div class="sq" onclick="ask('Что такое Engagement Rate и как его посчитать?')"><div class="sq-tag t-b">Основы</div><br>Что такое Engagement Rate?</div>
+      <div class="sq" onclick="ask('Какой тип инфлюенсера выбрать для запуска продукта с бюджетом 100 000 рублей?')"><div class="sq-tag t-s">Стратегия</div><br>Инфлюенсер для запуска продукта</div>
+      <div class="sq" onclick="ask('Как написать правильный бриф для инфлюенсера?')"><div class="sq-tag t-b">Основы</div><br>Структура брифа</div>
+      <div class="sq" onclick="ask('Как рассчитать ROI influence-кампании?')"><div class="sq-tag t-s">Стратегия</div><br>Как считать ROI?</div>
+      <div class="sq" onclick="ask('Разбери кейс: косметический бренд запустил кампанию с микро-инфлюенсерами')"><div class="sq-tag t-c">Кейс</div><br>Кейс: косметический бренд</div>
+      <div class="sq" onclick="ask('Как вести переговоры с агентом инфлюенсера?')"><div class="sq-tag t-s">Стратегия</div><br>Переговоры и контракты</div>
+      <div class="sq" onclick="ask('В чём разница между Reach и Impressions?')"><div class="sq-tag t-b">Основы</div><br>Reach vs Impressions</div>
+      <div class="sq" onclick="ask('Какие ошибки делают Junior специалисты?')"><div class="sq-tag t-c">Кейс</div><br>Ошибки Junior специалистов</div>
+    </div>
+    <div class="ctx-sec">
+      <div class="ctx-lbl">Контекст урока</div>
+      <select class="ctx-sel" id="ctxSel">
+        <option value="general">Общие вопросы</option>
+        <option value="j1">Junior: Рынок инфлюенсеров</option>
+        <option value="j2">Junior: Типы инфлюенсеров</option>
+        <option value="jm">Junior: Метрики</option>
+        <option value="ms">Middle: Стратегия кампаний</option>
+        <option value="mn">Middle: Переговоры</option>
+        <option value="sl">Senior: Лидерство</option>
+      </select>
+    </div>
+  </aside>
+  <div class="cm">
+    <div class="msgs" id="msgs">
+      <div class="welcome" id="wlc">
+        <div class="wl-icon">🤖</div>
+        <h2>AI Ассистент EL Influence Academy</h2>
+        <p>Помогу разобраться в любой теме курса, объясню метрики, разберу кейсы и отвечу на вопросы по материалам уроков.</p>
+        <div class="chips">
+          <span class="chip" onclick="ask('Объясни что такое ER простыми словами')">Что такое ER?</span>
+          <span class="chip" onclick="ask('Чем отличается nano от micro инфлюенсера?')">Nano vs Micro</span>
+          <span class="chip" onclick="ask('Как составить медиаплан?')">Медиаплан</span>
+          <span class="chip" onclick="ask('Какие метрики важны для Junior?')">Метрики Junior</span>
+          <span class="chip" onclick="ask('Как работает CPM?')">CPM</span>
+          <span class="chip" onclick="ask('Лучшие платформы для работы с инфлюенсерами')">Платформы</span>
+        </div>
+      </div>
+    </div>
+    <div class="demo-bar">
+      <span class="demo-badge">Демо</span>
+      AI работает в демо-режиме. Подключи Claude API — ответы станут живыми.
+    </div>
+    <div class="input-area">
+      <div class="input-box">
+        <textarea class="msg-input" id="inp" placeholder="Задай вопрос по материалам курса..." rows="1" onkeydown="onKey(event)" oninput="resize(this)"></textarea>
+        <button class="send-btn" id="sendBtn" onclick="sendMsg()">
+          <svg class="s-icon" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        </button>
+      </div>
+      <div class="input-hint">Enter — отправить · Shift+Enter — новая строка</div>
+    </div>
+  </div>
+</div>
+<script src="data.js"></script>
+<script>
+const STUBS={
+  er:`**Engagement Rate (ER)** — коэффициент вовлечённости.\n\n**Формула:** ER = (Лайки + Комментарии) / Охват × 100%\n\n**Нормы:**\n- Nano (1K–10K): 5–8% — отлично\n- Micro (10K–100K): 3–5%\n- Macro (100K–1M): 1–3%\n- Mega (1M+): 0.5–1.5%\n\nЧем выше ER — тем больше доверия к инфлюенсеру.`,
+  nano:`**Nano vs Micro:**\n\n**Nano (1K–10K)** — ER 5–8%, аудитория реальные знакомые, часто бартер\n**Micro (10K–100K)** — ER 3–5%, баланс охвата и доверия, 10–80K ₽\n\nДля первых тестов → Nano/Micro. ROI выше, чем у мега-звёзд.`,
+  roi:`**ROI = (Доход − Затраты) / Затраты × 100%**\n\nПример: бюджет 200K ₽, продажи 480K ₽\nROI = (480K − 200K) / 200K × 100 = **140%**\n\nХорошая кампания: 100–200%. Отлично: 200–400%+`,
+  бриф:`**Структура брифа:**\n\n1. О бренде — ценности, tone of voice\n2. Продукт — преимущества, УТП\n3. Цель — охват / продажи / лиды\n4. ЦА — демография, боли\n5. Формат — Reels, Stories, YouTube\n6. Ключевые сообщения\n7. Запреты — что нельзя\n8. Дедлайны\n9. Отчётность`,
+  cpm:`**CPM = Бюджет / Показы × 1000**\n\nПример: 30K ₽ бюджет, 600K показов → CPM = 50 ₽\n\n**Средние CPM (Россия, 2024):**\n- Instagram Stories: 80–200 ₽\n- Instagram Reels: 150–400 ₽\n- YouTube: 300–800 ₽\n- Telegram: 200–600 ₽`,
+  reach:`**Reach** — уникальные пользователи, увидевшие контент\n**Impressions** — все показы, включая повторные\n\nПример: 10 000 человек, каждый видел 2 раза\n→ Reach = 10 000, Impressions = 20 000\n\nДля influence важнее **Reach** — реальный охват.`,
+  ошибки:`**Топ ошибок Junior:**\n\n1. Смотрят только на кол-во подписчиков, а не на ER\n2. Нет чёткого брифа — инфлюенсер снимает «как понял»\n3. Забывают про UTM-метки и промокоды\n4. Один большой блогер вместо нескольких малых\n5. Не проверяют аудиторию через HypeAuditor\n6. Нет постаналитики после кампании`,
+  платформы:`**Лучшие платформы 2024:**\n\n- **Instagram Reels** — fashion/beauty/lifestyle, ER 1–4%\n- **YouTube** — длинные обзоры, долгосрочный эффект\n- **Telegram** — профессионалы, ERR 30–60%\n- **TikTok** — молодёжь 16–30, ER 5–12%\n- **VK** — массовый рынок РФ`,
+  default:`Отличный вопрос! Это важная тема в Influence-маркетинге.\n\n**Ключевые принципы:**\n- Influence-маркетинг строится на доверии\n- Качество аудитории важнее её размера\n- Метрики (ER, CPM, ROI) — основа всех решений\n\nПодробнее — в уроках EL Influence Academy. Хочешь разобрать конкретный аспект?`
+};
+
+// ── ПОДКЛЮЧЕНИЕ API ──────────────────────────────────────────
+// Когда будешь готов подключить Claude — раскомментируй:
+// const API_KEY = 'sk-ant-...';
+// async function callAI(messages) {
+//   const res = await fetch('https://api.anthropic.com/v1/messages', {
+//     method: 'POST',
+//     headers: { 'Content-Type': 'application/json', 'x-api-key': API_KEY,
+//       'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
+//     body: JSON.stringify({ model: 'claude-sonnet-4-20250514', max_tokens: 1024,
+//       system: 'Ты AI ассистент EL Influence Academy. Эксперт по Influence маркетингу. Говори по-русски, чётко и структурированно.',
+//       messages })
+//   });
+//   const data = await res.json();
+//   if (!res.ok) throw new Error(data.error?.message);
+//   return data.content[0].text;
+// }
+
+function getReply(t){
+  const s=t.toLowerCase();
+  if(s.includes('er')||s.includes('engagement'))return STUBS.er;
+  if(s.includes('nano')||s.includes('micro')||s.includes('отличи'))return STUBS.nano;
+  if(s.includes('roi')||s.includes('окупа')||s.includes('рассчита'))return STUBS.roi;
+  if(s.includes('бриф')||s.includes('brief'))return STUBS.бриф;
+  if(s.includes('cpm')||s.includes('показ'))return STUBS.cpm;
+  if(s.includes('reach')||s.includes('impression')||s.includes('охват'))return STUBS.reach;
+  if(s.includes('ошибк')||s.includes('junior'))return STUBS.ошибки;
+  if(s.includes('платформ')||s.includes('инструмент')||s.includes('сервис'))return STUBS.платформы;
+  return STUBS.default;
+}
+async function callAI(messages){
+  await new Promise(r=>setTimeout(r,700+Math.random()*600));
+  return getReply(messages[messages.length-1].content);
+}
+
+let history=[],loading=false;
+function resize(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,120)+'px';}
+function onKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMsg();}}
+function now(){return new Date().toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'});}
+function hideWelcome(){const w=document.getElementById('wlc');if(w)w.remove();}
+function addMsg(role,text){
+  hideWelcome();const c=document.getElementById('msgs'),isU=role==='user';
+  const d=document.createElement('div');d.className=`msg${isU?' user':''}`;
+  d.innerHTML=`<div class="m-av ${isU?'av-user':'av-ai'}">${isU?'Вы':'🤖'}</div>
+    <div class="m-bbl"><div class="bbl ${isU?'bbl-user':'bbl-ai'}">${fmt(text)}</div><div class="m-time">${now()}</div></div>`;
+  c.appendChild(d);c.scrollTop=c.scrollHeight;
+}
+function fmt(t){
+  return t.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')
+    .replace(/`(.*?)`/g,'<code style="background:var(--s3);padding:1px 5px;border-radius:4px;font-size:12px;font-family:monospace">$1</code>')
+    .replace(/^- (.*$)/gm,'<li>$1</li>').replace(/(<li>.*<\/li>\n?)+/g,'<ul>$&</ul>')
+    .split('\n\n').map(p=>p.startsWith('<')?p:`<p>${p}</p>`).join('');
+}
+function showTyping(){
+  hideWelcome();const c=document.getElementById('msgs');
+  const d=document.createElement('div');d.className='msg';d.id='typ';
+  d.innerHTML=`<div class="m-av av-ai">🤖</div><div class="m-bbl"><div class="bbl bbl-ai"><div class="typing"><div class="t-dot"></div><div class="t-dot"></div><div class="t-dot"></div></div></div></div>`;
+  c.appendChild(d);c.scrollTop=c.scrollHeight;
+}
+function rmTyping(){const t=document.getElementById('typ');if(t)t.remove();}
+async function sendMsg(){
+  const inp=document.getElementById('inp'),text=inp.value.trim();
+  if(!text||loading)return;
+  inp.value='';inp.style.height='auto';loading=true;document.getElementById('sendBtn').disabled=true;
+  addMsg('user',text);history.push({role:'user',content:text});showTyping();
+  try{const r=await callAI(history);history.push({role:'assistant',content:r});rmTyping();addMsg('assistant',r);}
+  catch(e){rmTyping();addMsg('assistant',`Ошибка: ${e.message}`);}
+  if(history.length>20)history=history.slice(-20);
+  loading=false;document.getElementById('sendBtn').disabled=false;
+}
+function ask(q){document.getElementById('inp').value=q;sendMsg();}
+function newChat(){
+  history=[];
+  document.getElementById('msgs').innerHTML=`<div class="welcome" id="wlc">
+    <div class="wl-icon">🤖</div>
+    <h2>AI Ассистент EL Influence Academy</h2>
+    <p>Помогу разобраться в любой теме курса, объясню метрики, разберу кейсы.</p>
+    <div class="chips">
+      <span class="chip" onclick="ask('Объясни что такое ER')">Что такое ER?</span>
+      <span class="chip" onclick="ask('Nano vs Micro инфлюенсеры')">Nano vs Micro</span>
+      <span class="chip" onclick="ask('Как считать ROI?')">ROI</span>
+      <span class="chip" onclick="ask('Как написать бриф?')">Бриф</span>
+    </div>
+  </div>`;
+}
+</script>
+</body>
+</html>
